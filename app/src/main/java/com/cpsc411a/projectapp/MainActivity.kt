@@ -53,7 +53,7 @@ fun App(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
+/*@Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(
         text = "Hello $name!",
@@ -67,7 +67,7 @@ fun GreetingPreview() {
     ProjectappTheme {
         Greeting("Android")
     }
-}
+}*/
 
 @Composable
 fun HomeScreen(navController: NavController) {
