@@ -7,7 +7,9 @@ import androidx.room.PrimaryKey
 data class Database(
     @PrimaryKey(autoGenerate = true)
     val id: Int? = null,
-    val firstName: String,
-    val lastName: String,
-    val phoneNumber: String
+    val name: String,
+    val address: String,
+    val noiseLevel: String,
+    val hasWifi: Boolean,
+    val hasElectricity: Boolean
 )
