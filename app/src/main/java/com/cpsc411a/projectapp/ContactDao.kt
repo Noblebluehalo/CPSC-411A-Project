@@ -11,11 +11,14 @@ import kotlinx.coroutines.flow.Flow
 interface ContactDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(contact: Database)
+    suspend fun insert(spot: StudySpot)
 
     @Delete
-    suspend fun delete(contact: Database)
+    suspend fun delete(spot: StudySpot)
 
-    //@Query("SELECT * FROM contact ORDER BY firstName ASC")
-    //fun getContacts(): Flow<List<Database>>
+    @Query("SELECT * FROM StudySpot")
+    fun getAll(): Flow<List<StudySpot>>
+
+    @Query("SELECT COUNT(*) FROM StudySpot")
+    suspend fun count(): Int
 }
