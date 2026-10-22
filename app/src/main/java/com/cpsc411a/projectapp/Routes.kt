@@ -1,0 +1,7 @@
+package com.cpsc411a.projectapp
+
+object Routes {
+    const val HOME = "home"
+    const val LIST = "list"
+    const val FAVORITE = "favorite"
+}
