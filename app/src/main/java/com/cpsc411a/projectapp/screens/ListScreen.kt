@@ -98,6 +98,13 @@ private fun SpotCard(item: SpotWithDistance) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(spot.name, style = MaterialTheme.typography.titleMedium)
             Text(spot.address, style = MaterialTheme.typography.bodyMedium)
+            Text("Noise: ${spot.noiseLevel}")
+            Text(
+                listOfNotNull(
+                    if(spot.hasWifi) "Wi-Fi" else null,
+                    if(spot.hasElectricity) "Outlets" else null
+                ).joinToString(" - ").ifEmpty { "No Wi-Fi or outlets" }
+            )
             item.distanceMiles?.let {
                 Text("%.1f mi away".format(it), style = MaterialTheme.typography.labelLarge)
             }
