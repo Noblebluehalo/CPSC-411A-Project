@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.cpsc411a.projectapp.SpotWithDistance
 import com.cpsc411a.projectapp.StudySpotViewModel
+
 
 @Composable
 fun ListScreen(
@@ -94,7 +97,7 @@ fun ListScreen(
                 .padding(vertical = 12.dp)
         ) {
             items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
-                SpotCard(item)
+                SpotCard(item, onToggleFavorite = { viewModel.toggleFavorite(item.spot) })
             }
         }
         Row(
@@ -116,7 +119,7 @@ fun ListScreen(
 
 // Card Display information to user
 @Composable
-private fun SpotCard(item: SpotWithDistance) {
+fun SpotCard(item: SpotWithDistance, onToggleFavorite: () -> Unit) {
     val spot = item.spot
     Card(
         modifier = Modifier
@@ -124,7 +127,16 @@ private fun SpotCard(item: SpotWithDistance) {
             .padding(vertical = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(spot.name, style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(spot.name, style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = onToggleFavorite) {
+                    Text(if (spot.favorite) "Unfavorite" else "Favorite")
+                }
+            }
             Text(spot.address, style = MaterialTheme.typography.bodyMedium)
             Text("Noise: ${spot.noiseLevel}")
             Text(

@@ -13,5 +13,6 @@ data class StudySpot(
     val hasWifi: Boolean,
     val hasElectricity: Boolean,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val favorite: Boolean = false
 )

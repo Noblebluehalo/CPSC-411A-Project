@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [StudySpot::class], version = 1, exportSchema = false)
+@Database(entities = [StudySpot::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
 
@@ -19,7 +19,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "studyspot.db"
-                ).fallbackToDestructiveMigration(false)
+                ).fallbackToDestructiveMigration(true)
                     .build()
                     .also { instance = it }
             }

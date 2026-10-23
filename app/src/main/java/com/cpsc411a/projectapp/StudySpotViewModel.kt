@@ -40,13 +40,16 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // Call after location permission is granted
-    /*@SuppressLint("MissingPermission")
-    fun refreshLocation() {
-        fusedClient
-            .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-            .addOnSuccessListener { location -> userLocation.value = location }
-    }*/
+    val favorites: StateFlow<List<StudySpot>> = dao.getFavorites().stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000), emptyList()
+    )
+
+    fun toggleFavorite(spot: StudySpot) {
+        val id = spot.id ?: return
+        viewModelScope.launch { dao.setFavorites(id, !spot.favorite) }
+    }
+
     @SuppressLint("MissingPermission")
     fun refreshLocation() {
         fusedClient
