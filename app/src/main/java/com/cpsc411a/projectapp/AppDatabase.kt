@@ -19,9 +19,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "studyspot.db"
-                ) .fallbackToDestructiveMigration()
+                ).fallbackToDestructiveMigration(false)
                     .build()
-                    .also {instance = it}
+                    .also { instance = it }
             }
     }
 }

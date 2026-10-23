@@ -17,13 +17,13 @@ fun App(modifier: Modifier = Modifier) {
         navController = navController,
         startDestination = "home"
     ) {
-        composable("home") {
+        composable(Routes.HOME) {
             HomeScreen(navController)
         }
-        composable("list") {
+        composable(Routes.LIST) {
             ListScreen(navController)
         }
-        composable("favorite") {
+        composable(Routes.FAVORITE) {
             FavoriteScreen(navController)
         }
     }
