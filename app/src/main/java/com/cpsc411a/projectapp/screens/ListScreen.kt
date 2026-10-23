@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +16,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -35,6 +40,12 @@ fun ListScreen(
 ) {
     val context = LocalContext.current
     val spots by viewModel.spots.collectAsState()
+    var query by remember { mutableStateOf("") }
+
+    val filterSpots = spots.filter {
+        it.spot.name.contains(query, ignoreCase = true) ||
+                it.spot.address.contains(query, ignoreCase = true)
+    }
 
     val permissions = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -67,12 +78,22 @@ fun ListScreen(
     ) {
         Text("Study Spots Near You", style = MaterialTheme.typography.headlineMedium)
 
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text("search spots") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
+
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .padding(vertical = 12.dp)
         ) {
-            items(spots, key = { it.spot.id ?: it.spot.name }) { item ->
+            items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
                 SpotCard(item)
             }
         }
@@ -80,7 +101,8 @@ fun ListScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(16.dp)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Button(onClick = { navController.popBackStack() }) {
                 Text("Go back")
