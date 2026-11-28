@@ -56,10 +56,24 @@ fun DetailScreen(
             .verticalScroll(rememberScrollState())
     ) {
         Text(selectedSpot.name, style = MaterialTheme.typography.headlineMedium)
+        Text(selectedSpot.category, style = MaterialTheme.typography.titleMedium)
         Text(selectedSpot.address, style = MaterialTheme.typography.bodyLarge)
 
         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (selectedSpot.reviewCount > 0) {
+                        "Demo rating: %.1f / 5 (%d sample ratings)".format(
+                            selectedSpot.rating,
+                            selectedSpot.reviewCount
+                        )
+                    } else {
+                        "No rating yet"
+                    },
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(selectedSpot.openingHours)
+                Text(selectedSpot.description)
                 Text("Noise level: ${selectedSpot.noiseLevel}")
                 Text(if (selectedSpot.hasWifi) "Wi-Fi available" else "No Wi-Fi")
                 Text(if (selectedSpot.hasElectricity) "Outlets available" else "No outlets")

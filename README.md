@@ -6,9 +6,9 @@ StudySpot is a native Android app for discovering places to study around Fullert
 
 - Create a local account and sign in with a username or email address
 - Search and browse seeded study spots
-- Filter results by Wi-Fi, outlets, and quiet noise level
-- Sort results by distance or name
-- View spot addresses, amenities, and noise levels
+- Filter results by Wi-Fi, outlets, quiet noise level, distance, and minimum rating
+- Sort results by distance, rating, or name
+- View venue categories, descriptions, hours, ratings, addresses, amenities, and noise levels
 - Open a spot's address in an Android maps application
 - Save and remove favorite spots
 - Use the app's local Room database without a backend or internet API
@@ -82,6 +82,7 @@ The app stores accounts and study spots in the local Room database `studyspot.db
 - Accounts do not sync across devices
 - There is no cloud authentication or account server
 - The database and sample study spots are created automatically on first launch
+- Sample venue hours, ratings, and review counts are illustrative and are not live or verified data
 - Room migrations preserve compatible data across supported schema upgrades
 
 The local account implementation is intended for this application, demonstrations, and development. It should not be treated as a production authentication security boundary.

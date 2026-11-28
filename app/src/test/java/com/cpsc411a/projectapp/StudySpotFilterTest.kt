@@ -9,7 +9,10 @@ class StudySpotFilterTest {
         name: String,
         quiet: Boolean = true,
         wifi: Boolean = true,
-        outlets: Boolean = true
+        outlets: Boolean = true,
+        rating: Double = 0.0,
+        distanceMiles: Double? = null,
+        category: String = "Study spot"
     ) = SpotWithDistance(
         StudySpot(
             name = name,
@@ -18,9 +21,11 @@ class StudySpotFilterTest {
             hasWifi = wifi,
             hasElectricity = outlets,
             latitude = 0.0,
-            longitude = 0.0
+            longitude = 0.0,
+            rating = rating,
+            category = category
         ),
-        distanceMiles = null
+        distanceMiles = distanceMiles
     )
 
     @Test
@@ -39,6 +44,44 @@ class StudySpotFilterTest {
     }
 
     @Test
+    fun distanceLimitExcludesSpotsWithoutLocationOrOutsideRadius() {
+        val result = filterStudySpots(
+            listOf(
+                spot("Nearby", distanceMiles = 2.0),
+                spot("Far", distanceMiles = 8.0),
+                spot("No location")
+            ),
+            StudySpotFilter(maxDistanceMiles = 5.0)
+        )
+
+        assertEquals(listOf("Nearby"), result.map { it.spot.name })
+    }
+
+    @Test
+    fun ratingFilterAndSortUseRatingValues() {
+        val result = filterStudySpots(
+            listOf(
+                spot("Alpha", rating = 4.1),
+                spot("Beta", rating = 4.8),
+                spot("Unrated", rating = 0.0)
+            ),
+            StudySpotFilter(minimumRating = 4.0, sortBy = StudySpotSort.RATING)
+        )
+
+        assertEquals(listOf("Beta", "Alpha"), result.map { it.spot.name })
+    }
+
+    @Test
+    fun searchMatchesCategory() {
+        val result = filterStudySpots(
+            listOf(spot("Quiet Place", category = "Public library")),
+            StudySpotFilter(query = "library")
+        )
+
+        assertEquals(listOf("Quiet Place"), result.map { it.spot.name })
+    }
+
+    @Test
     fun quietFilterExcludesLoudSpots() {
         val result = filterStudySpots(
             listOf(spot("Alpha"), spot("Beta", quiet = false)),
@@ -53,7 +96,7 @@ class StudySpotFilterTest {
     fun nameSortIsAlphabetical() {
         val result = filterStudySpots(
             listOf(spot("Zulu"), spot("Alpha")),
-            StudySpotFilter(nearestFirst = false)
+            StudySpotFilter(sortBy = StudySpotSort.NAME)
         )
 
         assertEquals(listOf("Alpha", "Zulu"), result.map { it.spot.name })

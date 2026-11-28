@@ -16,5 +16,15 @@ data class StudySpot(
     val latitude: Double,
     val longitude: Double,
     @ColumnInfo(defaultValue = "0")
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    @ColumnInfo(defaultValue = "'Study spot'")
+    val category: String = "Study spot",
+    @ColumnInfo(defaultValue = "'No additional details provided.'")
+    val description: String = "No additional details provided.",
+    @ColumnInfo(defaultValue = "'Hours not verified.'")
+    val openingHours: String = "Hours not verified.",
+    @ColumnInfo(defaultValue = "0.0")
+    val rating: Double = 0.0,
+    @ColumnInfo(defaultValue = "0")
+    val reviewCount: Int = 0
 )

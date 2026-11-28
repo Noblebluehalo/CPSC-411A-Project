@@ -22,6 +22,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +42,7 @@ import com.cpsc411a.projectapp.LocationStatus
 import com.cpsc411a.projectapp.StudySpotViewModel
 import com.cpsc411a.projectapp.Routes
 import com.cpsc411a.projectapp.StudySpotFilter
+import com.cpsc411a.projectapp.StudySpotSort
 import com.cpsc411a.projectapp.filterStudySpots
 
 @Composable
@@ -54,7 +56,10 @@ fun ListScreen(
     var wifiOnly by remember { mutableStateOf(false) }
     var outletsOnly by remember { mutableStateOf(false) }
     var quietOnly by remember { mutableStateOf(false) }
-    var nearestFirst by remember { mutableStateOf(true) }
+    var limitDistance by remember { mutableStateOf(false) }
+    var maxDistanceMiles by remember { mutableStateOf(5f) }
+    var ratingOnly by remember { mutableStateOf(false) }
+    var sortBy by remember { mutableStateOf(StudySpotSort.NEAREST) }
 
     val filterSpots = filterStudySpots(
         spots,
@@ -63,7 +68,9 @@ fun ListScreen(
             wifiOnly = wifiOnly,
             outletsOnly = outletsOnly,
             quietOnly = quietOnly,
-            nearestFirst = nearestFirst
+            maxDistanceMiles = if (limitDistance) maxDistanceMiles.toDouble() else null,
+            minimumRating = if (ratingOnly) 4.0 else null,
+            sortBy = sortBy
         )
     )
 
@@ -142,14 +149,53 @@ fun ListScreen(
                 label = { Text("Quiet") }
             )
             FilterChip(
-                selected = nearestFirst,
-                onClick = { nearestFirst = true },
+                selected = sortBy == StudySpotSort.NEAREST,
+                onClick = { sortBy = StudySpotSort.NEAREST },
                 label = { Text("Nearest") }
             )
             FilterChip(
-                selected = !nearestFirst,
-                onClick = { nearestFirst = false },
+                selected = sortBy == StudySpotSort.RATING,
+                onClick = { sortBy = StudySpotSort.RATING },
+                label = { Text("Top rated") }
+            )
+            FilterChip(
+                selected = sortBy == StudySpotSort.NAME,
+                onClick = { sortBy = StudySpotSort.NAME },
                 label = { Text("Name") }
+            )
+            FilterChip(
+                selected = ratingOnly,
+                onClick = { ratingOnly = !ratingOnly },
+                label = { Text("4+ stars") }
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            FilterChip(
+                selected = limitDistance,
+                enabled = locationStatus == LocationStatus.AVAILABLE,
+                onClick = { limitDistance = !limitDistance },
+                label = { Text(if (limitDistance) "Within ${maxDistanceMiles.toInt()} mi" else "Limit distance") }
+            )
+            if (locationStatus != LocationStatus.AVAILABLE) {
+                Text("Needs location", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        if (limitDistance && locationStatus == LocationStatus.AVAILABLE) {
+            Text(
+                "Within ${maxDistanceMiles.toInt()} miles",
+                style = MaterialTheme.typography.labelLarge
+            )
+            Slider(
+                value = maxDistanceMiles,
+                onValueChange = { maxDistanceMiles = it },
+                valueRange = 1f..25f,
+                steps = 23,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -195,6 +241,9 @@ fun ListScreen(
                             wifiOnly = false
                             outletsOnly = false
                             quietOnly = false
+                            limitDistance = false
+                            ratingOnly = false
+                            sortBy = StudySpotSort.NEAREST
                         }) {
                             Text("Clear filters")
                         }
@@ -249,7 +298,18 @@ private fun SpotCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(spot.name, style = MaterialTheme.typography.titleMedium)
+            Text(spot.category, style = MaterialTheme.typography.labelLarge)
             Text(spot.address, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                if (spot.reviewCount > 0) {
+                    "★ %.1f · %d sample ratings".format(spot.rating, spot.reviewCount)
+                } else {
+                    "No rating yet"
+                },
+                style = MaterialTheme.typography.labelLarge
+            )
+            Text(spot.openingHours, style = MaterialTheme.typography.bodySmall)
+            Text(spot.description, style = MaterialTheme.typography.bodyMedium)
             Text("Noise: ${spot.noiseLevel}")
             Text(
                 listOfNotNull(

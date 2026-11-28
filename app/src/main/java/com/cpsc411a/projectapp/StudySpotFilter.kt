@@ -5,8 +5,16 @@ data class StudySpotFilter(
     val wifiOnly: Boolean = false,
     val outletsOnly: Boolean = false,
     val quietOnly: Boolean = false,
-    val nearestFirst: Boolean = true
+    val maxDistanceMiles: Double? = null,
+    val minimumRating: Double? = null,
+    val sortBy: StudySpotSort = StudySpotSort.NEAREST
 )
+
+enum class StudySpotSort {
+    NEAREST,
+    RATING,
+    NAME
+}
 
 fun filterStudySpots(
     spots: List<SpotWithDistance>,
@@ -16,7 +24,9 @@ fun filterStudySpots(
         .filter {
             filter.query.isBlank() ||
                 it.spot.name.contains(filter.query, ignoreCase = true) ||
-                it.spot.address.contains(filter.query, ignoreCase = true)
+                it.spot.address.contains(filter.query, ignoreCase = true) ||
+                it.spot.category.contains(filter.query, ignoreCase = true) ||
+                it.spot.description.contains(filter.query, ignoreCase = true)
         }
         .filter { !filter.wifiOnly || it.spot.hasWifi }
         .filter { !filter.outletsOnly || it.spot.hasElectricity }
@@ -24,7 +34,23 @@ fun filterStudySpots(
             !filter.quietOnly ||
                 it.spot.noiseLevel.equals("Quiet", ignoreCase = true)
         }
+        .filter {
+            filter.maxDistanceMiles == null ||
+                (it.distanceMiles != null && it.distanceMiles <= filter.maxDistanceMiles)
+        }
+        .filter { filter.minimumRating == null || it.spot.rating >= filter.minimumRating }
         .let { filtered ->
-            if (filter.nearestFirst) filtered
-            else filtered.sortedBy { it.spot.name }
+            when (filter.sortBy) {
+                StudySpotSort.NEAREST ->
+                    filtered.sortedWith(
+                        compareBy<SpotWithDistance> { it.distanceMiles ?: Double.MAX_VALUE }
+                            .thenBy { it.spot.name }
+                    )
+                StudySpotSort.RATING ->
+                    filtered.sortedWith(
+                        compareByDescending<SpotWithDistance> { it.spot.rating }
+                            .thenBy { it.spot.name }
+                    )
+                StudySpotSort.NAME -> filtered.sortedBy { it.spot.name }
+            }
         }

@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StudySpot::class, LocalAccount::class], version = 5, exportSchema = false)
+@Database(entities = [StudySpot::class, LocalAccount::class], version = 6, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
     abstract fun localAccountDao(): LocalAccountDao
@@ -27,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
                     .addMigrations(MIGRATION_2_3)
                     .addMigrations(MIGRATION_3_4)
                     .addMigrations(MIGRATION_4_5)
+                    .addMigrations(MIGRATION_5_6)
                     .build()
                     .also { instance = it }
             }
@@ -103,6 +104,102 @@ abstract class AppDatabase : RoomDatabase() {
             database.execSQL(
                 "CREATE UNIQUE INDEX IF NOT EXISTS index_local_accounts_username " +
                     "ON local_accounts (username)"
+            )
+        }
+
+        private val MIGRATION_5_6 = Migration(5, 6) { database ->
+            database.execSQL(
+                "ALTER TABLE StudySpot ADD COLUMN category TEXT NOT NULL DEFAULT 'Study spot'"
+            )
+            database.execSQL(
+                "ALTER TABLE StudySpot ADD COLUMN description TEXT NOT NULL " +
+                    "DEFAULT 'No additional details provided.'"
+            )
+            database.execSQL(
+                "ALTER TABLE StudySpot ADD COLUMN openingHours TEXT NOT NULL " +
+                    "DEFAULT 'Hours not verified.'"
+            )
+            database.execSQL(
+                "ALTER TABLE StudySpot ADD COLUMN rating REAL NOT NULL DEFAULT 0.0"
+            )
+            database.execSQL(
+                "ALTER TABLE StudySpot ADD COLUMN reviewCount INTEGER NOT NULL DEFAULT 0"
+            )
+            database.execSQL(
+                """
+                UPDATE StudySpot SET
+                    category = CASE name
+                        WHEN 'Pollak Library' THEN 'University library'
+                        WHEN 'The Night Owl' THEN 'Cafe'
+                        WHEN 'Play Coffee' THEN 'Coffee shop'
+                        WHEN 'Titan Student Union' THEN 'Student center'
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 'Campus study lounge'
+                        WHEN 'Fullerton Arboretum' THEN 'Outdoor garden'
+                        WHEN 'Fullerton Public Library' THEN 'Public library'
+                        WHEN 'Hillcrest Park' THEN 'Public park'
+                        WHEN 'Downtown Fullerton Cafe' THEN 'Cafe'
+                        WHEN 'Anaheim Central Library' THEN 'Public library'
+                        WHEN 'Brea Mall Food Court' THEN 'Food court'
+                        ELSE category
+                    END,
+                    description = CASE name
+                        WHEN 'Pollak Library' THEN 'Campus library with individual study areas, group tables, and printer access.'
+                        WHEN 'The Night Owl' THEN 'Late-night cafe with indoor seating suited to evening study sessions.'
+                        WHEN 'Play Coffee' THEN 'Downtown coffee shop with a relaxed atmosphere and workspace seating.'
+                        WHEN 'Titan Student Union' THEN 'Campus hub with food, lounges, and shared student seating.'
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 'Indoor campus study area with tables and nearby classrooms.'
+                        WHEN 'Fullerton Arboretum' THEN 'Outdoor botanical garden with peaceful paths and open-air seating.'
+                        WHEN 'Fullerton Public Library' THEN 'Public library with quiet reading rooms, public computers, and study tables.'
+                        WHEN 'Hillcrest Park' THEN 'Open green space with benches and outdoor seating areas.'
+                        WHEN 'Downtown Fullerton Cafe' THEN 'Example downtown cafe entry; check the venue for current details.'
+                        WHEN 'Anaheim Central Library' THEN 'Public library with reading spaces, study tables, and computer access.'
+                        WHEN 'Brea Mall Food Court' THEN 'Indoor food court with multiple dining options and shared tables.'
+                        ELSE description
+                    END,
+                    openingHours = CASE name
+                        WHEN 'Pollak Library' THEN 'Sample hours: Mon-Thu 7 AM-11 PM; Fri 7 AM-5 PM; Sat-Sun 10 AM-6 PM'
+                        WHEN 'The Night Owl' THEN 'Sample hours: Daily 7 AM-11 PM'
+                        WHEN 'Play Coffee' THEN 'Sample hours: Daily 7 AM-7 PM'
+                        WHEN 'Titan Student Union' THEN 'Sample hours: Mon-Fri 7 AM-10 PM; Sat-Sun 9 AM-8 PM'
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 'Sample hours: Mon-Fri 8 AM-9 PM; weekends vary'
+                        WHEN 'Fullerton Arboretum' THEN 'Sample hours: Daily 8 AM-4 PM'
+                        WHEN 'Fullerton Public Library' THEN 'Sample hours: Mon-Thu 10 AM-8 PM; Fri-Sat 10 AM-5 PM; Sun closed'
+                        WHEN 'Hillcrest Park' THEN 'Sample hours: Daily 6 AM-10 PM'
+                        WHEN 'Downtown Fullerton Cafe' THEN 'Sample hours: Daily 8 AM-8 PM'
+                        WHEN 'Anaheim Central Library' THEN 'Sample hours: Mon-Thu 10 AM-8 PM; Fri-Sat 10 AM-5 PM; Sun closed'
+                        WHEN 'Brea Mall Food Court' THEN 'Sample hours: Daily 10 AM-9 PM'
+                        ELSE openingHours
+                    END,
+                    rating = CASE name
+                        WHEN 'Pollak Library' THEN 4.4
+                        WHEN 'The Night Owl' THEN 4.3
+                        WHEN 'Play Coffee' THEN 4.5
+                        WHEN 'Titan Student Union' THEN 4.1
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 4.0
+                        WHEN 'Fullerton Arboretum' THEN 4.6
+                        WHEN 'Fullerton Public Library' THEN 4.2
+                        WHEN 'Hillcrest Park' THEN 4.3
+                        WHEN 'Downtown Fullerton Cafe' THEN 3.9
+                        WHEN 'Anaheim Central Library' THEN 4.4
+                        WHEN 'Brea Mall Food Court' THEN 3.8
+                        ELSE rating
+                    END,
+                    reviewCount = CASE name
+                        WHEN 'Pollak Library' THEN 126
+                        WHEN 'The Night Owl' THEN 84
+                        WHEN 'Play Coffee' THEN 57
+                        WHEN 'Titan Student Union' THEN 92
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 38
+                        WHEN 'Fullerton Arboretum' THEN 73
+                        WHEN 'Fullerton Public Library' THEN 114
+                        WHEN 'Hillcrest Park' THEN 61
+                        WHEN 'Downtown Fullerton Cafe' THEN 24
+                        WHEN 'Anaheim Central Library' THEN 105
+                        WHEN 'Brea Mall Food Court' THEN 47
+                        ELSE reviewCount
+                    END
+                WHERE category = 'Study spot'
+                """.trimIndent()
             )
         }
 
