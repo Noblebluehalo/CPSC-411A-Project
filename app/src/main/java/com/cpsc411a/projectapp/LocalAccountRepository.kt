@@ -1,0 +1,34 @@
+package com.cpsc411a.projectapp
+
+class LocalAccountRepository(private val dao: LocalAccountDao) {
+    suspend fun createAccount(
+        displayName: String,
+        email: String,
+        username: String,
+        password: CharArray
+    ): Boolean = try {
+        val digest = PasswordHasher.create(password)
+        dao.insert(
+            LocalAccount(
+                email = email,
+                displayName = displayName,
+                username = username,
+                passwordSalt = digest.salt,
+                passwordHash = digest.hash
+            )
+        ) != -1L
+    } finally {
+        password.fill('\u0000')
+    }
+
+    suspend fun authenticate(username: String, password: CharArray): LocalAccount? {
+        return try {
+            val account = dao.findByUsername(username) ?: return null
+            if (
+                PasswordHasher.verify(password, account.passwordSalt, account.passwordHash)
+            ) account else null
+        } finally {
+            password.fill('\u0000')
+        }
+    }
+}

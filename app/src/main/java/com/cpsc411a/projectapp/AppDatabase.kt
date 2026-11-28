@@ -8,9 +8,10 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StudySpot::class], version = 3, exportSchema = false)
+@Database(entities = [StudySpot::class, LocalAccount::class], version = 5, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
+    abstract fun localAccountDao(): LocalAccountDao
 
     companion object {
         @Volatile
@@ -24,6 +25,8 @@ abstract class AppDatabase : RoomDatabase() {
                     "studyspot.db"
                 ).addMigrations(MIGRATION_1_2)
                     .addMigrations(MIGRATION_2_3)
+                    .addMigrations(MIGRATION_3_4)
+                    .addMigrations(MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }
@@ -77,6 +80,30 @@ abstract class AppDatabase : RoomDatabase() {
                     "ALTER TABLE StudySpot ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0"
                 )
             }
+        }
+
+        private val MIGRATION_3_4 = Migration(3, 4) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS local_accounts (
+                    email TEXT NOT NULL PRIMARY KEY,
+                    displayName TEXT NOT NULL,
+                    passwordSalt TEXT NOT NULL,
+                    passwordHash TEXT NOT NULL
+                )
+                """.trimIndent()
+            )
+        }
+
+        private val MIGRATION_4_5 = Migration(4, 5) { database ->
+            database.execSQL(
+                "ALTER TABLE local_accounts ADD COLUMN username TEXT NOT NULL DEFAULT ''"
+            )
+            database.execSQL("UPDATE local_accounts SET username = email WHERE username = ''")
+            database.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS index_local_accounts_username " +
+                    "ON local_accounts (username)"
+            )
         }
 
         private fun hasColumn(database: SupportSQLiteDatabase, columnName: String): Boolean {

@@ -21,17 +21,25 @@ import com.cpsc411a.projectapp.Routes
 import com.cpsc411a.projectapp.ui.theme.ProjectappTheme
 
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    email: String,
+    onSignOut: () -> Unit
+) {
     HomeScreenContent(
         onDiscoverClick = { navController.navigate(Routes.LIST) },
-        onFavoritesClick = { navController.navigate(Routes.FAVORITE) }
+        onFavoritesClick = { navController.navigate(Routes.FAVORITE) },
+        email = email,
+        onSignOut = onSignOut
     )
 }
 
 @Composable
 fun HomeScreenContent(
     onDiscoverClick: () -> Unit,
-    onFavoritesClick: () -> Unit
+    onFavoritesClick: () -> Unit,
+    email: String = "",
+    onSignOut: () -> Unit = {}
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -42,6 +50,9 @@ fun HomeScreenContent(
     ) {
         Text("StudySpot", style = MaterialTheme.typography.headlineLarge)
         Text("Find a place to study", style = MaterialTheme.typography.bodyLarge)
+        if (email.isNotEmpty()) {
+            Text("Signed in as $email", style = MaterialTheme.typography.bodyMedium)
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -59,6 +70,14 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Favorites")
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        OutlinedButton(
+            onClick = onSignOut,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Sign out")
         }
     }
 }

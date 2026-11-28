@@ -1,16 +1,16 @@
+# StudySpot
 
-StudySpot: Remote Workspace Finder 
+StudySpot is an Android app built with Kotlin and Jetpack Compose to help students and remote workers find local places to study.
 
-StudySpot is an Android mobile appliction built entriely with Kotlin and Jetpack Compose. Designed for student and remote workers, The app allows users to discover, evalute, and save local cafes and libraries based on work specfic metric such as Wi-Fi reliability, noise level, and availability.
+## Features
 
-Features
+- Browse and search study spots, with Wi-Fi, outlet, noise, and sorting filters.
+- View spot amenities and open directions.
+- Save favorite spots locally and access them offline.
+- Register with a name, username, email, and password; sign in with username or email.
 
-Discovery Feed: Browse a dynamically loaded list of nearby workspaces fetched from a REST API.
+## Accounts and data
 
-Detailed Spot Profiles: View expanded information for each location, including user ratings and specific workspace amenities.
+Accounts and study spots are stored locally in the Room database on the device. Passwords are stored as salted PBKDF2 hashes, not plaintext. Sign-in is a local app feature: accounts do not sync across devices and are not backed by a cloud authentication service. This local account flow is suitable for development and demos, not as a security boundary for a production service.
 
-Offline Favorites: Save your preferred study spots locally to your device, allowing you to access your curated list even without an internet connection.
-
-Modern Declarative UI: A clean, consistent, and responsive user interface built entirely with Jetpack Compose.
-
-Seamless Navigation: Smooth transitions between the Feed, Details, and Favorites screens using Navigation Compose.
+The database is created automatically when the app launches. Room migrations preserve existing study-spot data as the schema changes.
