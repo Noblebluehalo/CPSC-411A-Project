@@ -13,8 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
@@ -33,7 +37,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.cpsc411a.projectapp.SpotWithDistance
+import com.cpsc411a.projectapp.LocationStatus
 import com.cpsc411a.projectapp.StudySpotViewModel
+import com.cpsc411a.projectapp.Routes
+import com.cpsc411a.projectapp.StudySpotFilter
+import com.cpsc411a.projectapp.filterStudySpots
 
 @Composable
 fun ListScreen(
@@ -41,17 +49,32 @@ fun ListScreen(
 ) {
     val context = LocalContext.current
     val spots by viewModel.spots.collectAsState()
+    val locationStatus by viewModel.locationStatus.collectAsState()
     var query by remember { mutableStateOf("") }
+    var wifiOnly by remember { mutableStateOf(false) }
+    var outletsOnly by remember { mutableStateOf(false) }
+    var quietOnly by remember { mutableStateOf(false) }
+    var nearestFirst by remember { mutableStateOf(true) }
 
-    val filterSpots = spots.filter {
-        it.spot.name.contains(query, ignoreCase = true) ||
-                it.spot.address.contains(query, ignoreCase = true)
-    }
+    val filterSpots = filterStudySpots(
+        spots,
+        StudySpotFilter(
+            query = query,
+            wifiOnly = wifiOnly,
+            outletsOnly = outletsOnly,
+            quietOnly = quietOnly,
+            nearestFirst = nearestFirst
+        )
+    )
 
     val permissions = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
-        if (results.values.any { it }) viewModel.refreshLocation()
+        if (results.values.any { it }) {
+            viewModel.refreshLocation()
+        } else {
+            viewModel.markLocationDenied()
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -82,25 +105,115 @@ fun ListScreen(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("search spots") },
+            label = { Text("Search spots") },
             singleLine = true,
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    OutlinedButton(onClick = { query = "" }) {
+                        Text("Clear")
+                    }
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp)
         )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = wifiOnly,
+                onClick = { wifiOnly = !wifiOnly },
+                label = { Text("Wi-Fi") }
+            )
+            FilterChip(
+                selected = outletsOnly,
+                onClick = { outletsOnly = !outletsOnly },
+                label = { Text("Outlets") }
+            )
+            FilterChip(
+                selected = quietOnly,
+                onClick = { quietOnly = !quietOnly },
+                label = { Text("Quiet") }
+            )
+            FilterChip(
+                selected = nearestFirst,
+                onClick = { nearestFirst = true },
+                label = { Text("Nearest") }
+            )
+            FilterChip(
+                selected = !nearestFirst,
+                onClick = { nearestFirst = false },
+                label = { Text("Name") }
+            )
+        }
+
+        Text(
+            "${filterSpots.size} study spot${if (filterSpots.size == 1) "" else "s"}",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+
+        when (locationStatus) {
+            LocationStatus.DENIED -> {
+                Text(
+                    "Location permission denied. Enable it in Android settings for distance sorting.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            LocationStatus.UNAVAILABLE -> {
+                Text(
+                    "Location unavailable. Results are sorted alphabetically.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            LocationStatus.REQUESTING -> {}
+            LocationStatus.AVAILABLE -> {}
+        }
 
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .padding(vertical = 12.dp)
         ) {
-            items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
-                SpotCard(
-                    item = item,
-                    onFavoriteClick = { isFavorite ->
-                        viewModel.setFavorite(item.spot, isFavorite)
+            if (filterSpots.isEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                    ) {
+                        Text("No matching study spots", style = MaterialTheme.typography.titleMedium)
+                        OutlinedButton(onClick = {
+                            query = ""
+                            wifiOnly = false
+                            outletsOnly = false
+                            quietOnly = false
+                        }) {
+                            Text("Clear filters")
+                        }
                     }
-                )
+                }
+            } else {
+                items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
+                    SpotCard(
+                        item = item,
+                        onFavoriteClick = { isFavorite ->
+                            viewModel.setFavorite(item.spot, isFavorite)
+                        },
+                        onClick = {
+                            item.spot.id?.let { id ->
+                                navController.navigate("${Routes.DETAIL}/$id")
+                            }
+                        }
+                    )
+                }
             }
         }
         Row(
@@ -124,13 +237,15 @@ fun ListScreen(
 @Composable
 private fun SpotCard(
     item: SpotWithDistance,
-    onFavoriteClick: (Boolean) -> Unit
+    onFavoriteClick: (Boolean) -> Unit,
+    onClick: () -> Unit
 ) {
     val spot = item.spot
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
+            .clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(spot.name, style = MaterialTheme.typography.titleMedium)

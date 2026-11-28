@@ -19,13 +19,22 @@ data class SpotWithDistance(
     val distanceMiles: Double? // null until we have a location
 )
 
+enum class LocationStatus {
+    REQUESTING,
+    AVAILABLE,
+    UNAVAILABLE,
+    DENIED
+}
+
 class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
-    private val dao = AppDatabase.getInstance(app).studySpotDao()
+    private val repository = StudySpotRepository(AppDatabase.getInstance(app).studySpotDao())
     private val fusedClient = LocationServices.getFusedLocationProviderClient(app)
     private val userLocation = MutableStateFlow<Location?>(null)
+    private val _locationStatus = MutableStateFlow(LocationStatus.REQUESTING)
+    val locationStatus: StateFlow<LocationStatus> = _locationStatus
 
     val spots: StateFlow<List<SpotWithDistance>> =
-        combine(dao.getAll(), userLocation) { list, loc ->
+        combine(repository.getAll(), userLocation) { list, loc ->
             if (loc == null) {
                 list.sortedBy { it.name }.map { SpotWithDistance(it, null) }
             } else {
@@ -35,7 +44,7 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val favorites: StateFlow<List<StudySpot>> =
-        dao.getFavorites().stateIn(
+        repository.getFavorites().stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
             emptyList()
@@ -43,7 +52,7 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            if (dao.count() == 0) seedSampleData()
+            if (repository.count() == 0) seedSampleData()
         }
     }
 
@@ -56,27 +65,41 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     }*/
     @SuppressLint("MissingPermission")
     fun refreshLocation() {
+        _locationStatus.value = LocationStatus.REQUESTING
         fusedClient
             .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
             .addOnSuccessListener { location ->
                 android.util.Log.d("Study", "lat=${location?.latitude}, lng=${location?.longitude}")
                 if (location != null) {
                     userLocation.value = location
+                    _locationStatus.value = LocationStatus.AVAILABLE
                 } else {
                     fusedClient.lastLocation.addOnSuccessListener { last ->
                         android.util.Log.d("Study", "last = ${last?.latitude}, ${last?.longitude}")
                         userLocation.value = last
+                        _locationStatus.value =
+                            if (last != null) LocationStatus.AVAILABLE
+                            else LocationStatus.UNAVAILABLE
                     }
                 }
             }
+            .addOnFailureListener {
+                _locationStatus.value = LocationStatus.UNAVAILABLE
+            }
+    }
+
+    fun markLocationDenied() {
+        _locationStatus.value = LocationStatus.DENIED
     }
 
     fun setFavorite(spot: StudySpot, isFavorite: Boolean) {
         val id = spot.id ?: return
         viewModelScope.launch {
-            dao.setFavorite(id, isFavorite)
+            repository.setFavorite(id, isFavorite)
         }
     }
+
+    fun getSpot(id: Int) = repository.getById(id)
 
     private fun milesBetween(from: Location, to: StudySpot): Double {
         val distance = FloatArray(1)
@@ -89,7 +112,7 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun seedSampleData() {
-        dao.run {
+        repository.run {
             insert(
                 StudySpot(
                     name = "Pollak Library", address = "800 State College Blvd, Fullerton",
@@ -163,6 +186,6 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 latitude = 33.9178, longitude = -117.8864
             )
         )
-        extraSpots.forEach { dao.insert(it) }
+        extraSpots.forEach { repository.insert(it) }
     }
 }

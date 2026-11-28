@@ -4,4 +4,5 @@ object Routes {
     const val HOME = "home"
     const val LIST = "list"
     const val FAVORITE = "favorite"
+    const val DETAIL = "detail"
 }
