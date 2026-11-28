@@ -19,6 +19,12 @@ interface StudySpotDao {
     @Query("SELECT * FROM StudySpot")
     fun getAll(): Flow<List<StudySpot>>
 
+    @Query("SELECT * FROM StudySpot WHERE isFavorite = 1")
+    fun getFavorites(): Flow<List<StudySpot>>
+
+    @Query("UPDATE StudySpot SET isFavorite = :isFavorite WHERE id = :id")
+    suspend fun setFavorite(id: Int, isFavorite: Boolean)
+
     @Query("SELECT COUNT(*) FROM StudySpot")
     suspend fun count(): Int
 }

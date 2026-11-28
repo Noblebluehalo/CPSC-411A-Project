@@ -34,6 +34,13 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val favorites: StateFlow<List<StudySpot>> =
+        dao.getFavorites().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
+        )
+
     init {
         viewModelScope.launch {
             if (dao.count() == 0) seedSampleData()
@@ -64,6 +71,12 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
             }
     }
 
+    fun setFavorite(spot: StudySpot, isFavorite: Boolean) {
+        val id = spot.id ?: return
+        viewModelScope.launch {
+            dao.setFavorite(id, isFavorite)
+        }
+    }
 
     private fun milesBetween(from: Location, to: StudySpot): Double {
         val distance = FloatArray(1)

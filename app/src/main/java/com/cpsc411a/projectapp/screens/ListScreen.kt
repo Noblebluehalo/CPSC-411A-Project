@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,7 +95,12 @@ fun ListScreen(
                 .padding(vertical = 12.dp)
         ) {
             items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
-                SpotCard(item)
+                SpotCard(
+                    item = item,
+                    onFavoriteClick = { isFavorite ->
+                        viewModel.setFavorite(item.spot, isFavorite)
+                    }
+                )
             }
         }
         Row(
@@ -116,7 +122,10 @@ fun ListScreen(
 
 // Card Display information to user
 @Composable
-private fun SpotCard(item: SpotWithDistance) {
+private fun SpotCard(
+    item: SpotWithDistance,
+    onFavoriteClick: (Boolean) -> Unit
+) {
     val spot = item.spot
     Card(
         modifier = Modifier
@@ -135,6 +144,14 @@ private fun SpotCard(item: SpotWithDistance) {
             )
             item.distanceMiles?.let {
                 Text("%.1f mi away".format(it), style = MaterialTheme.typography.labelLarge)
+            }
+            OutlinedButton(
+                onClick = { onFavoriteClick(!spot.isFavorite) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            ) {
+                Text(if (spot.isFavorite) "Remove from Favorites" else "Add to Favorites")
             }
         }
     }
