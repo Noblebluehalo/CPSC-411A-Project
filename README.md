@@ -10,6 +10,7 @@ StudySpot is a native Android app for discovering places to study around Fullert
 - Sort results by distance, rating, or name
 - View venue categories, descriptions, hours, ratings, addresses, amenities, and noise levels
 - Open a spot's address in an Android maps application
+- Add, edit, and delete study spots stored on the device
 - Save and remove favorite spots
 - Use the app's local Room database without a backend or internet API
 
@@ -18,6 +19,7 @@ StudySpot is a native Android app for discovering places to study around Fullert
 - **Account** - register or sign in
 - **Home** - access discovery and favorites
 - **Study Spots** - search, filter, sort, and select locations
+- **Manage Spots** - add, edit, and delete study spots
 - **Details** - view amenities and open directions
 - **Favorites** - view and remove saved locations
 

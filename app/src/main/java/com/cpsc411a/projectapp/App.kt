@@ -13,6 +13,7 @@ import com.cpsc411a.projectapp.screens.FavoriteScreen
 import com.cpsc411a.projectapp.screens.HomeScreen
 import com.cpsc411a.projectapp.screens.ListScreen
 import com.cpsc411a.projectapp.screens.DetailScreen
+import com.cpsc411a.projectapp.screens.ManageSpotsScreen
 
 @Composable
 fun App(modifier: Modifier = Modifier) {
@@ -40,6 +41,9 @@ fun App(modifier: Modifier = Modifier) {
             }
             composable(Routes.FAVORITE) {
                 FavoriteScreen(navController)
+            }
+            composable(Routes.MANAGE_SPOTS) {
+                ManageSpotsScreen(navController)
             }
             composable("${Routes.DETAIL}/{spotId}") { backStackEntry ->
                 val spotId = backStackEntry.arguments?.getString("spotId")?.toIntOrNull()

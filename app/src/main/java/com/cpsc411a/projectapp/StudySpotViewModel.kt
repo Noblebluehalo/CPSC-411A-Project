@@ -2,6 +2,8 @@ package com.cpsc411a.projectapp
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.content.Context
+import android.database.sqlite.SQLiteException
 import android.location.Location
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,9 +31,13 @@ enum class LocationStatus {
 class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = StudySpotRepository(AppDatabase.getInstance(app).studySpotDao())
     private val fusedClient = LocationServices.getFusedLocationProviderClient(app)
+    private val dataPreferences =
+        app.getSharedPreferences("study_spot_data", Context.MODE_PRIVATE)
     private val userLocation = MutableStateFlow<Location?>(null)
     private val _locationStatus = MutableStateFlow(LocationStatus.REQUESTING)
     val locationStatus: StateFlow<LocationStatus> = _locationStatus
+    private val _managementMessage = MutableStateFlow<String?>(null)
+    val managementMessage: StateFlow<String?> = _managementMessage
 
     val spots: StateFlow<List<SpotWithDistance>> =
         combine(repository.getAll(), userLocation) { list, loc ->
@@ -52,7 +58,10 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            if (repository.count() == 0) seedSampleData()
+            if (!dataPreferences.getBoolean(KEY_SAMPLE_DATA_SEEDED, false)) {
+                if (repository.count() == 0) seedSampleData()
+                dataPreferences.edit().putBoolean(KEY_SAMPLE_DATA_SEEDED, true).apply()
+            }
         }
     }
 
@@ -98,7 +107,39 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun saveSpot(spot: StudySpot) {
+        runSpotAction("Study spot saved.", "Couldn't save the study spot.") {
+            repository.insert(spot)
+        }
+    }
+
+    fun deleteSpot(spot: StudySpot) {
+        runSpotAction("Study spot deleted.", "Couldn't delete the study spot.") {
+            repository.delete(spot)
+        }
+    }
+
+    fun clearManagementMessage() {
+        _managementMessage.value = null
+    }
+
     fun getSpot(id: Int) = repository.getById(id)
+
+    private fun runSpotAction(
+        successMessage: String,
+        failureMessage: String,
+        action: suspend () -> Unit
+    ) {
+        viewModelScope.launch {
+            _managementMessage.value = null
+            try {
+                action()
+                _managementMessage.value = successMessage
+            } catch (error: SQLiteException) {
+                _managementMessage.value = failureMessage
+            }
+        }
+    }
 
     private fun milesBetween(from: Location, to: StudySpot): Double {
         val distance = FloatArray(1)
@@ -241,5 +282,9 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
             )
         )
         extraSpots.forEach { repository.insert(it) }
+    }
+
+    private companion object {
+        const val KEY_SAMPLE_DATA_SEEDED = "sample_data_seeded"
     }
 }

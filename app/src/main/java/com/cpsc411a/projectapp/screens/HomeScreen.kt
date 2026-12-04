@@ -29,6 +29,7 @@ fun HomeScreen(
     HomeScreenContent(
         onDiscoverClick = { navController.navigate(Routes.LIST) },
         onFavoritesClick = { navController.navigate(Routes.FAVORITE) },
+        onManageSpotsClick = { navController.navigate(Routes.MANAGE_SPOTS) },
         email = email,
         onSignOut = onSignOut
     )
@@ -39,7 +40,8 @@ fun HomeScreenContent(
     onDiscoverClick: () -> Unit,
     onFavoritesClick: () -> Unit,
     email: String = "",
-    onSignOut: () -> Unit = {}
+    onSignOut: () -> Unit = {},
+    onManageSpotsClick: () -> Unit = {}
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -70,6 +72,15 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Favorites")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onManageSpotsClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Manage spots")
         }
 
         Spacer(modifier = Modifier.height(20.dp))

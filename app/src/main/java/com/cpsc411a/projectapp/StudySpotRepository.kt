@@ -12,4 +12,5 @@ class StudySpotRepository(private val dao: StudySpotDao) {
         dao.setFavorite(id, isFavorite)
 
     suspend fun insert(spot: StudySpot) = dao.insert(spot)
+    suspend fun delete(spot: StudySpot) = dao.delete(spot)
 }
