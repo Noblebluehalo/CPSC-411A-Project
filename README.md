@@ -1,16 +1,109 @@
+# StudySpot
 
-StudySpot: Remote Workspace Finder 
+StudySpot is a native Android app for discovering places to study around Fullerton and nearby areas. It is built with Kotlin, Jetpack Compose, Room, and Google Play Services Location.
 
-StudySpot is an Android mobile appliction built entriely with Kotlin and Jetpack Compose. Designed for student and remote workers, The app allows users to discover, evalute, and save local cafes and libraries based on work specfic metric such as Wi-Fi reliability, noise level, and availability.
+## Features
 
-Features
+- Create a local account and sign in with a username or email address
+- Search and browse seeded study spots
+- Filter results by Wi-Fi, outlets, quiet noise level, distance, and minimum rating
+- Sort results by distance, rating, or name
+- View venue categories, descriptions, hours, ratings, addresses, amenities, and noise levels
+- Open a spot's address in an Android maps application
+- Save and remove favorite spots
+- Use the app's local Room database without a backend or internet API
 
-Discovery Feed: Browse a dynamically loaded list of nearby workspaces fetched from a REST API.
+## Screens
 
-Detailed Spot Profiles: View expanded information for each location, including user ratings and specific workspace amenities.
+- **Account** - register or sign in
+- **Home** - access discovery and favorites
+- **Study Spots** - search, filter, sort, and select locations
+- **Details** - view amenities and open directions
+- **Favorites** - view and remove saved locations
 
-Offline Favorites: Save your preferred study spots locally to your device, allowing you to access your curated list even without an internet connection.
+## Technology
 
-Modern Declarative UI: A clean, consistent, and responsive user interface built entirely with Jetpack Compose.
+- Kotlin
+- Jetpack Compose and Material 3
+- Navigation Compose
+- Room database
+- AndroidX Lifecycle and ViewModel
+- Google Play Services Location
+- JUnit for unit tests
+- Espresso and Compose UI testing dependencies
 
-Seamless Navigation: Smooth transitions between the Feed, Details, and Favorites screens using Navigation Compose.
+## Requirements
+
+- Android Studio with the Android SDK
+- Android SDK 37
+- A device or emulator running Android 10 (API 29) or newer
+- Location services and app location permission for distance-based sorting
+
+The project includes the Gradle 9.6 wrapper, so a separate Gradle installation is not required.
+
+## Run the app
+
+1. Clone the repository.
+2. Open the project in Android Studio.
+3. Allow Gradle to download and configure the dependencies.
+4. Connect a device or start an Android emulator.
+5. Select the `app` configuration and run it.
+
+From Windows Command Prompt or PowerShell, the app can also be built with:
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+The debug APK is written to:
+
+```text
+app\build\outputs\apk\debug\app-debug.apk
+```
+
+Install it on a connected device with:
+
+```powershell
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+```
+
+## Location permission
+
+Opening the study-spots screen requests fine and coarse location permission. When permission or location data is unavailable, the app falls back to sorting spots alphabetically. The app continues to work without location access.
+
+Map directions use Android's external `geo:` intent, so a compatible maps application must be installed.
+
+## Accounts and local data
+
+The app stores accounts and study spots in the local Room database `studyspot.db`.
+
+- Passwords are stored as salted PBKDF2 hashes, not plaintext
+- Account data and favorites remain on the device
+- Accounts do not sync across devices
+- There is no cloud authentication or account server
+- The database and sample study spots are created automatically on first launch
+- Sample venue hours, ratings, and review counts are illustrative and are not live or verified data
+- Room migrations preserve compatible data across supported schema upgrades
+
+The local account implementation is intended for this application, demonstrations, and development. It should not be treated as a production authentication security boundary.
+
+## Tests
+
+Run all local unit tests:
+
+```powershell
+.\gradlew.bat test
+```
+
+Run a single unit-test class, for example:
+
+```powershell
+.\gradlew.bat testDebugUnitTest --tests com.cpsc411a.projectapp.StudySpotFilterTest
+.\gradlew.bat testDebugUnitTest --tests com.cpsc411a.projectapp.PasswordHasherTest
+```
+
+Instrumented tests require a connected device or running emulator:
+
+```powershell
+.\gradlew.bat connectedAndroidTest
+```
