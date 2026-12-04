@@ -56,36 +56,35 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // Call after location permission is granted
-    /*@SuppressLint("MissingPermission")
-    fun refreshLocation() {
-        fusedClient
-            .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-            .addOnSuccessListener { location -> userLocation.value = location }
-    }*/
     @SuppressLint("MissingPermission")
     fun refreshLocation() {
         _locationStatus.value = LocationStatus.REQUESTING
         fusedClient
             .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
             .addOnSuccessListener { location ->
-                android.util.Log.d("Study", "lat=${location?.latitude}, lng=${location?.longitude}")
                 if (location != null) {
-                    userLocation.value = location
-                    _locationStatus.value = LocationStatus.AVAILABLE
+                    updateLocation(location)
                 } else {
-                    fusedClient.lastLocation.addOnSuccessListener { last ->
-                        android.util.Log.d("Study", "last = ${last?.latitude}, ${last?.longitude}")
-                        userLocation.value = last
-                        _locationStatus.value =
-                            if (last != null) LocationStatus.AVAILABLE
-                            else LocationStatus.UNAVAILABLE
-                    }
+                    refreshLastLocation()
                 }
             }
             .addOnFailureListener {
-                _locationStatus.value = LocationStatus.UNAVAILABLE
+                refreshLastLocation()
             }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun refreshLastLocation() {
+        fusedClient.lastLocation
+            .addOnSuccessListener(::updateLocation)
+            .addOnFailureListener { updateLocation(null) }
+    }
+
+    private fun updateLocation(location: Location?) {
+        userLocation.value = location
+        _locationStatus.value =
+            if (location != null) LocationStatus.AVAILABLE
+            else LocationStatus.UNAVAILABLE
     }
 
     fun markLocationDenied() {

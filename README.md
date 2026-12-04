@@ -79,6 +79,7 @@ The app stores accounts and study spots in the local Room database `studyspot.db
 
 - Passwords are stored as salted PBKDF2 hashes, not plaintext
 - Account data and favorites remain on the device
+- Local account and study-spot data are excluded from Android cloud backup and device transfer
 - Accounts do not sync across devices
 - There is no cloud authentication or account server
 - The database and sample study spots are created automatically on first launch
