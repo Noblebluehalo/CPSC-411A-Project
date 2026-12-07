@@ -165,6 +165,26 @@ class AccountFavoritesRoomTest {
         assertEquals(null, spots.getPrivateNote("second@example.com", spotId).first())
     }
 
+    @Test
+    fun personalRatingsArePrivateReplaceableAndDeletedWithAccount() = runBlocking {
+        val accounts = database.localAccountDao()
+        val spots = database.studySpotDao()
+        accounts.insert(account("first@example.com", "first"))
+        accounts.insert(account("second@example.com", "second"))
+        spots.insert(spot())
+        val spotId = spots.getAll().first().single().id ?: error("Spot should have an id")
+
+        spots.savePrivateRating(AccountSpotRating("first@example.com", spotId, 3))
+        assertEquals(3, spots.getPrivateRating("first@example.com", spotId).first())
+        assertEquals(null, spots.getPrivateRating("second@example.com", spotId).first())
+
+        spots.savePrivateRating(AccountSpotRating("first@example.com", spotId, 5))
+        assertEquals(5, spots.getPrivateRating("first@example.com", spotId).first())
+
+        accounts.deleteByEmail("first@example.com")
+        assertEquals(null, spots.getPrivateRating("first@example.com", spotId).first())
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,

@@ -54,4 +54,19 @@ interface StudySpotDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun savePrivateNote(note: AccountSpotNote)
+
+    @Query(
+        "SELECT rating FROM account_spot_ratings " +
+            "WHERE accountEmail = :accountEmail AND spotId = :spotId"
+    )
+    fun getPrivateRating(accountEmail: String, spotId: Int): Flow<Int?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun savePrivateRating(rating: AccountSpotRating)
+
+    @Query(
+        "DELETE FROM account_spot_ratings " +
+            "WHERE accountEmail = :accountEmail AND spotId = :spotId"
+    )
+    suspend fun removePrivateRating(accountEmail: String, spotId: Int)
 }

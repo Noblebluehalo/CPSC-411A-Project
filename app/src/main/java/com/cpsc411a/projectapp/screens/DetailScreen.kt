@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -51,6 +52,12 @@ fun DetailScreen(
         ?: remember { mutableStateOf(null) })
     val noteMessage by viewModel.privateNoteMessage.collectAsState()
     var noteText by remember(accountEmail, spot?.id) { mutableStateOf("") }
+    val ratingFlow = remember(accountEmail, spot?.id) {
+        spot?.id?.let { viewModel.getPrivateRating(accountEmail, it) }
+    }
+    val privateRating by (ratingFlow?.collectAsState(initial = null)
+        ?: remember { mutableStateOf(null) })
+    val ratingMessage by viewModel.privateRatingMessage.collectAsState()
 
     LaunchedEffect(accountEmail, spot?.id, privateNote) {
         if (privateNote != null) noteText = privateNote.orEmpty()
@@ -115,6 +122,37 @@ fun DetailScreen(
         }
 
         if (selectedSpot.id != null) {
+            Text("Your private rating", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "This rating is private and does not change the sample venue rating.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                (1..5).forEach { rating ->
+                    FilterChip(
+                        selected = privateRating == rating,
+                        onClick = {
+                            viewModel.savePrivateRating(
+                                accountEmail,
+                                selectedSpot.id,
+                                rating
+                            )
+                        },
+                        label = { Text("$rating ★") }
+                    )
+                }
+            }
+            if (privateRating != null) {
+                OutlinedButton(
+                    onClick = {
+                        viewModel.removePrivateRating(accountEmail, selectedSpot.id)
+                    }
+                ) {
+                    Text("Clear my rating")
+                }
+            }
+            ratingMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
             Text("Your private note", style = MaterialTheme.typography.titleMedium)
             Text(
                 "Only this account on this device can see it.",

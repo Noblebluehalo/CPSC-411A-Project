@@ -41,6 +41,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     val managementMessage: StateFlow<String?> = _managementMessage
     private val _privateNoteMessage = MutableStateFlow<String?>(null)
     val privateNoteMessage: StateFlow<String?> = _privateNoteMessage
+    private val _privateRatingMessage = MutableStateFlow<String?>(null)
+    val privateRatingMessage: StateFlow<String?> = _privateRatingMessage
 
     val spots: StateFlow<List<SpotWithDistance>> =
         combine(repository.getAll(), userLocation) { list, loc ->
@@ -124,6 +126,34 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearPrivateNoteMessage() {
         _privateNoteMessage.value = null
+    }
+
+    fun getPrivateRating(accountEmail: String, spotId: Int) =
+        repository.getPrivateRating(accountEmail, spotId)
+
+    fun savePrivateRating(accountEmail: String, spotId: Int, rating: Int) {
+        updatePrivateRating(accountEmail, spotId) {
+            repository.savePrivateRating(accountEmail, spotId, rating)
+            _privateRatingMessage.value = "Private rating saved."
+        }
+    }
+
+    fun removePrivateRating(accountEmail: String, spotId: Int) {
+        updatePrivateRating(accountEmail, spotId) {
+            repository.removePrivateRating(accountEmail, spotId)
+            _privateRatingMessage.value = "Private rating removed."
+        }
+    }
+
+    private fun updatePrivateRating(accountEmail: String, spotId: Int, action: suspend () -> Unit) {
+        viewModelScope.launch {
+            _privateRatingMessage.value = null
+            try {
+                action()
+            } catch (error: SQLiteException) {
+                _privateRatingMessage.value = "Couldn't update the private rating."
+            }
+        }
     }
 
     fun saveSpot(spot: StudySpot) {

@@ -22,6 +22,18 @@ class StudySpotRepository(private val dao: StudySpotDao) {
         dao.savePrivateNote(AccountSpotNote(accountEmail, spotId, note))
     }
 
+    fun getPrivateRating(accountEmail: String, spotId: Int) =
+        dao.getPrivateRating(accountEmail, spotId)
+
+    suspend fun savePrivateRating(accountEmail: String, spotId: Int, rating: Int) {
+        require(rating in 1..5) { "A private rating must be between 1 and 5." }
+        dao.savePrivateRating(AccountSpotRating(accountEmail, spotId, rating))
+    }
+
+    suspend fun removePrivateRating(accountEmail: String, spotId: Int) {
+        dao.removePrivateRating(accountEmail, spotId)
+    }
+
     suspend fun insert(spot: StudySpot) = dao.insert(spot)
     suspend fun delete(spot: StudySpot) = dao.delete(spot)
 }
