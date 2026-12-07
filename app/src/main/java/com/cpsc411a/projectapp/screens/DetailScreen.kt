@@ -72,6 +72,9 @@ fun DetailScreen(
                     },
                     style = MaterialTheme.typography.titleMedium
                 )
+                if (selectedSpot.weeklyHours.days.isNotEmpty()) {
+                    OpeningStatus(selectedSpot.weeklyHours)
+                }
                 Text(selectedSpot.openingHours)
                 Text(selectedSpot.description)
                 Text("Noise level: ${selectedSpot.noiseLevel}")

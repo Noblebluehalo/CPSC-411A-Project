@@ -341,6 +341,9 @@ private fun SpotCard(
                 },
                 style = MaterialTheme.typography.labelLarge
             )
+            if (spot.weeklyHours.days.isNotEmpty()) {
+                OpeningStatus(spot.weeklyHours)
+            }
             Text(spot.openingHours, style = MaterialTheme.typography.bodySmall)
             Text(spot.description, style = MaterialTheme.typography.bodyMedium)
             Text("Noise: ${spot.noiseLevel}")

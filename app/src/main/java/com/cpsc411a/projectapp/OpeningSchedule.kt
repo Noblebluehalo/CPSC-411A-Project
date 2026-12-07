@@ -2,6 +2,7 @@ package com.cpsc411a.projectapp
 
 import androidx.room.TypeConverter
 import java.time.DayOfWeek
+import java.time.LocalDateTime
 
 data class OpeningInterval(
     val opensAtMinute: Int,
@@ -33,6 +34,27 @@ data class OpeningSchedule(
                 .filter { it.value <= DayOfWeek.FRIDAY.value }
                 .associateWith { listOf(OpeningInterval(opensAtMinute, closesAtMinute)) }
         )
+    }
+}
+
+fun OpeningSchedule.isOpenAt(time: LocalDateTime): Boolean {
+    val day = time.dayOfWeek
+    val minuteOfDay = time.hour * 60 + time.minute
+    val previousDay = day.minus(1)
+
+    val openToday = days[day].orEmpty().any { interval ->
+        if (interval.closesAtMinute > interval.opensAtMinute) {
+            minuteOfDay >= interval.opensAtMinute &&
+                minuteOfDay < interval.closesAtMinute
+        } else {
+            minuteOfDay >= interval.opensAtMinute
+        }
+    }
+    if (openToday) return true
+
+    return days[previousDay].orEmpty().any { interval ->
+        interval.closesAtMinute < interval.opensAtMinute &&
+            minuteOfDay < interval.closesAtMinute
     }
 }
 
