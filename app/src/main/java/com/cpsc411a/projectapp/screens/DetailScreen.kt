@@ -14,11 +14,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -40,6 +44,17 @@ fun DetailScreen(
     val favoriteIds by remember(accountEmail) {
         viewModel.getFavoriteIds(accountEmail)
     }.collectAsState(initial = emptyList<Int>().toSet())
+    val noteFlow = remember(accountEmail, spot?.id) {
+        spot?.id?.let { viewModel.getPrivateNote(accountEmail, it) }
+    }
+    val privateNote by (noteFlow?.collectAsState(initial = null)
+        ?: remember { mutableStateOf(null) })
+    val noteMessage by viewModel.privateNoteMessage.collectAsState()
+    var noteText by remember(accountEmail, spot?.id) { mutableStateOf("") }
+
+    LaunchedEffect(accountEmail, spot?.id, privateNote) {
+        if (privateNote != null) noteText = privateNote.orEmpty()
+    }
 
     if (spot == null) {
         Column(
@@ -97,6 +112,37 @@ fun DetailScreen(
                     }
                 }
             }
+        }
+
+        if (selectedSpot.id != null) {
+            Text("Your private note", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Only this account on this device can see it.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedTextField(
+                value = noteText,
+                onValueChange = {
+                    noteText = it
+                    viewModel.clearPrivateNoteMessage()
+                },
+                label = { Text("Note about this spot") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3
+            )
+            OutlinedButton(
+                onClick = {
+                    viewModel.savePrivateNote(
+                        accountEmail,
+                        selectedSpot.id,
+                        noteText
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Save private note")
+            }
+            noteMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
 
         Row(

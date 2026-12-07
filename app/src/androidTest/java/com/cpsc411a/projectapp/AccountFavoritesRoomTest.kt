@@ -139,6 +139,32 @@ class AccountFavoritesRoomTest {
         )
     }
 
+    @Test
+    fun privateNotesAreAccountScopedAndCascadeWhenAccountOrSpotIsDeleted() = runBlocking {
+        val accounts = database.localAccountDao()
+        val spots = database.studySpotDao()
+        accounts.insert(account("first@example.com", "first"))
+        accounts.insert(account("second@example.com", "second"))
+        spots.insert(spot())
+        val spotId = spots.getAll().first().single().id ?: error("Spot should have an id")
+
+        spots.savePrivateNote(
+            AccountSpotNote("first@example.com", spotId, "Bring headphones")
+        )
+
+        assertEquals("Bring headphones", spots.getPrivateNote("first@example.com", spotId).first())
+        assertEquals(null, spots.getPrivateNote("second@example.com", spotId).first())
+
+        accounts.deleteByEmail("first@example.com")
+        assertEquals(null, spots.getPrivateNote("first@example.com", spotId).first())
+
+        spots.savePrivateNote(
+            AccountSpotNote("second@example.com", spotId, "Try the quiet floor")
+        )
+        spots.delete(spots.getById(spotId).first() ?: error("Spot should exist"))
+        assertEquals(null, spots.getPrivateNote("second@example.com", spotId).first())
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,

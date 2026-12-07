@@ -45,4 +45,13 @@ interface StudySpotDao {
         "DELETE FROM account_favorites WHERE accountEmail = :accountEmail AND spotId = :spotId"
     )
     suspend fun removeFavorite(accountEmail: String, spotId: Int)
+
+    @Query(
+        "SELECT note FROM account_spot_notes " +
+            "WHERE accountEmail = :accountEmail AND spotId = :spotId"
+    )
+    fun getPrivateNote(accountEmail: String, spotId: Int): Flow<String?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun savePrivateNote(note: AccountSpotNote)
 }

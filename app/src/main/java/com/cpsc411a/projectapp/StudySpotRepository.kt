@@ -15,6 +15,12 @@ class StudySpotRepository(private val dao: StudySpotDao) {
         if (isFavorite) dao.addFavorite(AccountFavorite(accountEmail, id))
         else dao.removeFavorite(accountEmail, id)
     }
+    fun getPrivateNote(accountEmail: String, spotId: Int) =
+        dao.getPrivateNote(accountEmail, spotId)
+
+    suspend fun savePrivateNote(accountEmail: String, spotId: Int, note: String) {
+        dao.savePrivateNote(AccountSpotNote(accountEmail, spotId, note))
+    }
 
     suspend fun insert(spot: StudySpot) = dao.insert(spot)
     suspend fun delete(spot: StudySpot) = dao.delete(spot)

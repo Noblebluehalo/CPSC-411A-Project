@@ -39,6 +39,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     val locationStatus: StateFlow<LocationStatus> = _locationStatus
     private val _managementMessage = MutableStateFlow<String?>(null)
     val managementMessage: StateFlow<String?> = _managementMessage
+    private val _privateNoteMessage = MutableStateFlow<String?>(null)
+    val privateNoteMessage: StateFlow<String?> = _privateNoteMessage
 
     val spots: StateFlow<List<SpotWithDistance>> =
         combine(repository.getAll(), userLocation) { list, loc ->
@@ -104,6 +106,25 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     fun getFavorites(accountEmail: String) = repository.getFavorites(accountEmail)
 
     fun getFavoriteIds(accountEmail: String) = repository.getFavoriteIds(accountEmail)
+
+    fun getPrivateNote(accountEmail: String, spotId: Int) =
+        repository.getPrivateNote(accountEmail, spotId)
+
+    fun savePrivateNote(accountEmail: String, spotId: Int, note: String) {
+        viewModelScope.launch {
+            _privateNoteMessage.value = null
+            try {
+                repository.savePrivateNote(accountEmail, spotId, note)
+                _privateNoteMessage.value = "Private note saved."
+            } catch (error: SQLiteException) {
+                _privateNoteMessage.value = "Couldn't save the private note."
+            }
+        }
+    }
+
+    fun clearPrivateNoteMessage() {
+        _privateNoteMessage.value = null
+    }
 
     fun saveSpot(spot: StudySpot) {
         runSpotAction("Study spot saved.", "Couldn't save the study spot.") {
