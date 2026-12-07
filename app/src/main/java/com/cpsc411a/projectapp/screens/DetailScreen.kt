@@ -26,6 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -88,7 +91,11 @@ fun DetailScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Text(selectedSpot.name, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            selectedSpot.name,
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
         Text(selectedSpot.category, style = MaterialTheme.typography.titleMedium)
         Text(selectedSpot.address, style = MaterialTheme.typography.bodyLarge)
 
@@ -127,7 +134,11 @@ fun DetailScreen(
         }
 
         if (selectedSpot.id != null) {
-            Text("Your private rating", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Your private rating",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }
+            )
             Text(
                 "This rating is private and does not change the sample venue rating.",
                 style = MaterialTheme.typography.bodySmall
@@ -143,7 +154,10 @@ fun DetailScreen(
                                 rating
                             )
                         },
-                        label = { Text("$rating ★") }
+                        label = { Text("$rating ★") },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Set my rating to $rating out of 5 stars"
+                        }
                     )
                 }
             }
@@ -158,7 +172,11 @@ fun DetailScreen(
             }
             ratingMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
-            Text("Your private note", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Your private note",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }
+            )
             Text(
                 "Only this account on this device can see it.",
                 style = MaterialTheme.typography.bodySmall

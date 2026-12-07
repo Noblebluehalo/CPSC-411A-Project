@@ -20,6 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -76,7 +78,11 @@ fun HomeScreenContent(
             .padding(24.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Text("StudySpot", style = MaterialTheme.typography.headlineLarge)
+        Text(
+            "StudySpot",
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() }
+        )
         Text("Find a place to study", style = MaterialTheme.typography.bodyLarge)
         if (email.isNotEmpty()) {
             Text("Signed in as $email", style = MaterialTheme.typography.bodyMedium)
@@ -97,7 +103,11 @@ fun HomeScreenContent(
 
         if (recentSpots.isNotEmpty()) {
             Spacer(modifier = Modifier.height(20.dp))
-            Text("Recently viewed", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Recently viewed",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() }
+            )
             recentSpots.forEach { spot ->
                 Card(
                     onClick = {

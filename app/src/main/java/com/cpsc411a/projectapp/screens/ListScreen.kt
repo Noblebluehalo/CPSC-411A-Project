@@ -40,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -138,7 +140,11 @@ fun ListScreen(
             .statusBarsPadding()
             .padding(16.dp)
     ) {
-        Text("Study Spots Near You", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Study Spots Near You",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
 
         OutlinedTextField(
             value = query,

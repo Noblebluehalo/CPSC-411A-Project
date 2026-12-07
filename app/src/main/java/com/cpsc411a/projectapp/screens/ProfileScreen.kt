@@ -30,6 +30,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -143,7 +145,11 @@ fun ProfileScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Your profile", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Your profile",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
         Spacer(modifier = Modifier.height(16.dp))
 
         if (account == null) {
@@ -198,7 +204,11 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(28.dp))
-            Text("Local data backup", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Local data backup",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() }
+            )
             Text(
                 "Export or merge this account's favorites, notes, ratings, recent spots, " +
                     "and study spot listings. Passwords and account credentials are never included.",
@@ -239,7 +249,11 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(28.dp))
-            Text("Change password", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Change password",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() }
+            )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = currentPassword,

@@ -18,6 +18,7 @@ StudySpot is a native Android app for discovering places to study around Fullert
 - Save personal spot ratings without publishing reviews
 - Reopen recently viewed study spots from the home screen
 - Use the app's local Room database without a backend or internet API
+- Use screen-reader headings and descriptive personal-rating controls, with scrollable layouts for larger text
 
 ## Screens
 

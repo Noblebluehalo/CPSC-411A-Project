@@ -6,8 +6,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cpsc411a.projectapp.ui.theme.ProjectappTheme
 import kotlinx.coroutines.runBlocking
@@ -81,6 +85,26 @@ class AppFlowSmokeTest {
                 ProjectappTheme {
                     App()
                 }
+            }
+
+            @Test
+            fun homeControlsRemainReachableAtLargeFontScale() {
+                composeRule.setContent {
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(
+                        LocalDensity provides Density(density.density, fontScale = 1.8f)
+                    ) {
+                        ProjectappTheme {
+                            com.cpsc411a.projectapp.screens.HomeScreenContent(
+                                onDiscoverClick = {},
+                                onFavoritesClick = {}
+                            )
+                        }
+                    }
+                }
+
+                composeRule.onNodeWithText("StudySpot").assertIsDisplayed()
+                composeRule.onNodeWithText("Sign out").performScrollTo().assertIsDisplayed()
             }
 
             composeRule.onNodeWithText("Favorites").performClick()
