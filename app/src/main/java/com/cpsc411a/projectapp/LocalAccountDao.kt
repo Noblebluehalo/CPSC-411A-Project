@@ -27,6 +27,11 @@ interface LocalAccountDao {
     )
     suspend fun updateProfile(email: String, displayName: String, username: String): Int
 
+    @Query(
+        "UPDATE local_accounts SET passwordSalt = :salt, passwordHash = :hash WHERE email = :email"
+    )
+    suspend fun updatePassword(email: String, salt: String, hash: String): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(account: LocalAccount): Long
 }

@@ -77,6 +77,41 @@ class AccountInputValidatorTest {
         assertEquals("tester_1", AccountInputValidator.normalizeUsername(" TESTER_1 "))
     }
 
+    @Test
+    fun passwordChangeRequiresCorrectlyConfirmedDifferentPassword() {
+        assertEquals(
+            "Enter your current password.",
+            AccountInputValidator.validatePasswordChange("", "new-password", "new-password")
+        )
+        assertEquals(
+            "Use a new password with at least 8 characters.",
+            AccountInputValidator.validatePasswordChange("old-password", "short", "short")
+        )
+        assertEquals(
+            "New passwords do not match.",
+            AccountInputValidator.validatePasswordChange(
+                "old-password",
+                "new-password",
+                "other-password"
+            )
+        )
+        assertEquals(
+            "Choose a new password different from your current one.",
+            AccountInputValidator.validatePasswordChange(
+                "same-password",
+                "same-password",
+                "same-password"
+            )
+        )
+        assertNull(
+            AccountInputValidator.validatePasswordChange(
+                "old-password",
+                "new-password",
+                "new-password"
+            )
+        )
+    }
+
     private fun registration(
         displayName: String = "Tester",
         username: String = "studytester",

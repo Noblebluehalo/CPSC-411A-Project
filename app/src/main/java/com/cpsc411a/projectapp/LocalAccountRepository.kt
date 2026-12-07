@@ -14,6 +14,29 @@ class LocalAccountRepository(private val dao: LocalAccountDao) {
         return dao.updateProfile(email, displayName, username) == 1
     }
 
+    suspend fun changePassword(
+        email: String,
+        currentPassword: CharArray,
+        newPassword: CharArray
+    ): Boolean {
+        try {
+            val account = dao.findByUsername(email) ?: return false
+            if (
+                !PasswordHasher.verify(
+                    currentPassword,
+                    account.passwordSalt,
+                    account.passwordHash
+                )
+            ) return false
+
+            val digest = PasswordHasher.create(newPassword)
+            return dao.updatePassword(email, digest.salt, digest.hash) == 1
+        } finally {
+            currentPassword.fill('\u0000')
+            newPassword.fill('\u0000')
+        }
+    }
+
     suspend fun createAccount(
         displayName: String,
         email: String,

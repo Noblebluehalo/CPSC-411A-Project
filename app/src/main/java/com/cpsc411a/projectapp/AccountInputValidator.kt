@@ -59,6 +59,19 @@ object AccountInputValidator {
         }
     }
 
+    fun validatePasswordChange(
+        currentPassword: String,
+        newPassword: String,
+        confirmation: String
+    ): String? = when {
+        currentPassword.isEmpty() -> "Enter your current password."
+        newPassword.length < MIN_PASSWORD_LENGTH ->
+            "Use a new password with at least 8 characters."
+        newPassword != confirmation -> "New passwords do not match."
+        newPassword == currentPassword -> "Choose a new password different from your current one."
+        else -> null
+    }
+
     fun normalizeUsername(usernameInput: String): String = normalize(usernameInput)
 
     fun normalizeLogin(usernameInput: String): String = normalize(usernameInput)

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cpsc411a.projectapp.AccountViewModel
 
@@ -39,10 +43,21 @@ fun ProfileScreen(
     val isWorking by viewModel.isWorking.collectAsState()
     var displayName by remember(account) { mutableStateOf(account?.displayName.orEmpty()) }
     var username by remember(account) { mutableStateOf(account?.username.orEmpty()) }
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    LaunchedEffect(message) {
+        if (message == "Password changed.") {
+            currentPassword = ""
+            newPassword = ""
+            confirmation = ""
+        }
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
@@ -107,5 +122,59 @@ fun ProfileScreen(
         ) {
             Text("Go back")
         }
+    }
+
+    Spacer(modifier = Modifier.height(28.dp))
+    Text("Change password", style = MaterialTheme.typography.titleLarge)
+    Spacer(modifier = Modifier.height(8.dp))
+    OutlinedTextField(
+        value = currentPassword,
+        onValueChange = {
+            currentPassword = it
+            viewModel.clearMessage()
+        },
+        label = { Text("Current password") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth()
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    OutlinedTextField(
+        value = newPassword,
+        onValueChange = {
+            newPassword = it
+            viewModel.clearMessage()
+        },
+        label = { Text("New password") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth()
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    OutlinedTextField(
+        value = confirmation,
+        onValueChange = {
+            confirmation = it
+            viewModel.clearMessage()
+        },
+        label = { Text("Confirm new password") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth()
+    )
+    Button(
+        onClick = {
+            viewModel.changePassword(
+                accountEmail,
+                currentPassword,
+                newPassword,
+                confirmation
+            )
+        },
+        enabled = !isWorking,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+    ) {
+        if (isWorking) CircularProgressIndicator()
+        else Text("Change password")
     }
 }

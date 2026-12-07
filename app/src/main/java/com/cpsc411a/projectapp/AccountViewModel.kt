@@ -101,6 +101,33 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun changePassword(
+        email: String,
+        currentPassword: String,
+        newPassword: String,
+        confirmation: String
+    ) {
+        val validationError = AccountInputValidator.validatePasswordChange(
+            currentPassword,
+            newPassword,
+            confirmation
+        )
+        if (validationError != null) {
+            showMessage(validationError)
+            return
+        }
+
+        runAccountAction {
+            val changed = repository.changePassword(
+                email,
+                currentPassword.toCharArray(),
+                newPassword.toCharArray()
+            )
+            if (changed) showMessage("Password changed.", isError = false)
+            else showMessage("Current password is incorrect.")
+        }
+    }
+
     fun clearMessage() {
         _message.value = null
     }

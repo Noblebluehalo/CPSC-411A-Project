@@ -63,6 +63,44 @@ class AccountFavoritesRoomTest {
         assertEquals("first@example.com", dao.findByUsername("updated")?.email)
     }
 
+    @Test
+    fun passwordChangeRequiresCurrentPasswordAndReplacesStoredHash() = runBlocking {
+        val repository = LocalAccountRepository(database.localAccountDao())
+        repository.createAccount(
+            "Password Tester",
+            "password@example.com",
+            "password-user",
+            "old-password-1".toCharArray()
+        )
+
+        assertTrue(
+            !repository.changePassword(
+                "password@example.com",
+                "wrong-password".toCharArray(),
+                "new-password-1".toCharArray()
+            )
+        )
+        assertEquals(
+            null,
+            repository.authenticate("password-user", "new-password-1".toCharArray())
+        )
+        assertTrue(
+            repository.changePassword(
+                "password@example.com",
+                "old-password-1".toCharArray(),
+                "new-password-1".toCharArray()
+            )
+        )
+        assertEquals(
+            "password@example.com",
+            repository.authenticate("password-user", "new-password-1".toCharArray())?.email
+        )
+        assertEquals(
+            null,
+            repository.authenticate("password-user", "old-password-1".toCharArray())
+        )
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,
