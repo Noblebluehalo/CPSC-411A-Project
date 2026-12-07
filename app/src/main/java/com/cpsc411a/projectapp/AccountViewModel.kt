@@ -3,7 +3,6 @@ package com.cpsc411a.projectapp
 import android.app.Application
 import android.content.Context
 import android.database.sqlite.SQLiteException
-import android.util.Patterns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -12,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 class AccountViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = LocalAccountRepository(
@@ -37,41 +35,38 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         password: String,
         confirmation: String
     ) {
-        val name = displayName.trim()
-        val username = normalizeInput(usernameInput)
-        val email = normalizeInput(emailInput)
-        when {
-            name.isEmpty() -> return showMessage("Enter your name.")
-            !USERNAME_PATTERN.matches(username) ->
-                return showMessage("Username must be 3-30 letters, numbers, dots, dashes, or underscores.")
-            !Patterns.EMAIL_ADDRESS.matcher(email).matches() ->
-                return showMessage("Enter a valid email address.")
-            password.length < MIN_PASSWORD_LENGTH ->
-                return showMessage("Use a password with at least 8 characters.")
-            password != confirmation -> return showMessage("Passwords do not match.")
-        }
+        val validation = AccountInputValidator.validateRegistration(
+            displayName,
+            usernameInput,
+            emailInput,
+            password,
+            confirmation
+        )
+        validation.error?.let { return showMessage(it) }
 
         runAccountAction {
             val created = repository.createAccount(
-                name,
-                email,
-                username,
+                validation.displayName,
+                validation.email,
+                validation.username,
                 password.toCharArray()
             )
-            if (created) setSignedIn(email)
+            if (created) setSignedIn(validation.email)
             else showMessage("That username or email is already in use.")
         }
     }
 
     fun login(usernameInput: String, password: String) {
-        val username = normalizeInput(usernameInput)
-        if (username.isBlank() || password.isEmpty()) {
-            showMessage("Enter your username and password.")
+        AccountInputValidator.validateLogin(usernameInput, password)?.let {
+            showMessage(it)
             return
         }
 
         runAccountAction {
-            val account = repository.authenticate(username, password.toCharArray())
+            val account = repository.authenticate(
+                AccountInputValidator.normalizeLogin(usernameInput),
+                password.toCharArray()
+            )
             if (account == null) showMessage("Username or password is incorrect.")
             else setSignedIn(account.email)
         }
@@ -115,11 +110,7 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         _message.value = value
     }
 
-    private fun normalizeInput(value: String) = value.trim().lowercase(Locale.ROOT)
-
     private companion object {
         const val KEY_EMAIL = "email"
-        const val MIN_PASSWORD_LENGTH = 8
-        val USERNAME_PATTERN = Regex("[a-z0-9._-]{3,30}")
     }
 }
