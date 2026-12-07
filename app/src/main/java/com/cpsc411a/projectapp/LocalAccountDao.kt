@@ -32,6 +32,9 @@ interface LocalAccountDao {
     )
     suspend fun updatePassword(email: String, salt: String, hash: String): Int
 
+    @Query("DELETE FROM local_accounts WHERE email = :email")
+    suspend fun deleteByEmail(email: String): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(account: LocalAccount): Long
 }

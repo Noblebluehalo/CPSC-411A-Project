@@ -37,6 +37,18 @@ class LocalAccountRepository(private val dao: LocalAccountDao) {
         }
     }
 
+    suspend fun deleteAccount(email: String, password: CharArray): Boolean {
+        try {
+            val account = dao.findByUsername(email) ?: return false
+            if (!PasswordHasher.verify(password, account.passwordSalt, account.passwordHash)) {
+                return false
+            }
+            return dao.deleteByEmail(email) == 1
+        } finally {
+            password.fill('\u0000')
+        }
+    }
+
     suspend fun createAccount(
         displayName: String,
         email: String,

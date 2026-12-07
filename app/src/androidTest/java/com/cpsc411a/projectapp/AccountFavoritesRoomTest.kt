@@ -101,6 +101,44 @@ class AccountFavoritesRoomTest {
         )
     }
 
+    @Test
+    fun deletingAccountRemovesOnlyItsFavoritesAndRequiresPassword() = runBlocking {
+        val accounts = database.localAccountDao()
+        val spots = database.studySpotDao()
+        val repository = LocalAccountRepository(accounts)
+        repository.createAccount(
+            "First User",
+            "first@example.com",
+            "first-user",
+            "first-password".toCharArray()
+        )
+        repository.createAccount(
+            "Second User",
+            "second@example.com",
+            "second-user",
+            "second-password".toCharArray()
+        )
+        spots.insert(spot())
+        val spotId = spots.getAll().first().single().id ?: error("Spot should have an id")
+        val spotRepository = StudySpotRepository(spots)
+        spotRepository.setFavorite("first@example.com", spotId, true)
+        spotRepository.setFavorite("second@example.com", spotId, true)
+
+        assertTrue(
+            !repository.deleteAccount("first@example.com", "wrong-password".toCharArray())
+        )
+        assertTrue(
+            repository.deleteAccount("first@example.com", "first-password".toCharArray())
+        )
+
+        assertEquals(null, accounts.findByUsername("first@example.com"))
+        assertTrue(spots.getFavorites("first@example.com").first().isEmpty())
+        assertEquals(
+            listOf("Test Library"),
+            spots.getFavorites("second@example.com").first().map { it.name }
+        )
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,

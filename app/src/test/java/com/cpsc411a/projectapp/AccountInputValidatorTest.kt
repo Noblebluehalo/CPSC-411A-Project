@@ -112,6 +112,15 @@ class AccountInputValidatorTest {
         )
     }
 
+    @Test
+    fun accountDeletionRequiresPassword() {
+        assertEquals(
+            "Enter your password to delete your account.",
+            AccountInputValidator.validateAccountDeletion("")
+        )
+        assertNull(AccountInputValidator.validateAccountDeletion("current-password"))
+    }
+
     private fun registration(
         displayName: String = "Tester",
         username: String = "studytester",

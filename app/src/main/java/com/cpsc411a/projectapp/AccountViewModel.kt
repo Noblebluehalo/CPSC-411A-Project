@@ -128,6 +128,21 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun deleteAccount(email: String, password: String) {
+        AccountInputValidator.validateAccountDeletion(password)?.let {
+            showMessage(it)
+            return
+        }
+
+        runAccountAction {
+            if (repository.deleteAccount(email, password.toCharArray())) {
+                signOut()
+            } else {
+                showMessage("Password is incorrect; account was not deleted.")
+            }
+        }
+    }
+
     fun clearMessage() {
         _message.value = null
     }

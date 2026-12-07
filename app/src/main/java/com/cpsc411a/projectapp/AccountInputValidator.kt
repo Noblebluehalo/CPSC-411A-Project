@@ -72,6 +72,9 @@ object AccountInputValidator {
         else -> null
     }
 
+    fun validateAccountDeletion(password: String): String? =
+        if (password.isEmpty()) "Enter your password to delete your account." else null
+
     fun normalizeUsername(usernameInput: String): String = normalize(usernameInput)
 
     fun normalizeLogin(usernameInput: String): String = normalize(usernameInput)
