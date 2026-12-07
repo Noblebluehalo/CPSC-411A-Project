@@ -218,6 +218,41 @@ class AccountFavoritesRoomTest {
         assertTrue(spots.getRecentSpots("first@example.com", 5).first().isEmpty())
     }
 
+    @Test
+    fun localDataBackupRestoresPrivateDataWithoutAccountCredentials() = runBlocking {
+        val accounts = database.localAccountDao()
+        val spots = database.studySpotDao()
+        accounts.insert(account("first@example.com", "first").copy(
+            passwordSalt = "sensitive-salt",
+            passwordHash = "sensitive-hash"
+        ))
+        accounts.insert(account("second@example.com", "second"))
+        spots.insert(spot())
+        val spotId = spots.getAll().first().single().id ?: error("Spot should have an id")
+        spots.addFavorite(AccountFavorite("first@example.com", spotId))
+        spots.savePrivateNote(AccountSpotNote("first@example.com", spotId, "Bring notes"))
+        spots.savePrivateRating(AccountSpotRating("first@example.com", spotId, 4))
+        spots.recordRecentSpot(AccountRecentSpot("first@example.com", spotId, 123L))
+
+        val transfer = LocalDataTransfer(database)
+        val backup = transfer.export("first@example.com")
+
+        assertTrue(!backup.contains("first@example.com"))
+        assertTrue(!backup.contains("sensitive-salt"))
+        assertTrue(!backup.contains("sensitive-hash"))
+        assertEquals(1, transfer.import("second@example.com", backup))
+        assertEquals(
+            listOf("Test Library"),
+            spots.getFavorites("second@example.com").first().map { it.name }
+        )
+        assertEquals("Bring notes", spots.getPrivateNote("second@example.com", spotId).first())
+        assertEquals(4, spots.getPrivateRating("second@example.com", spotId).first())
+        assertEquals(
+            listOf("Test Library"),
+            spots.getRecentSpots("second@example.com", 5).first().map { it.name }
+        )
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,

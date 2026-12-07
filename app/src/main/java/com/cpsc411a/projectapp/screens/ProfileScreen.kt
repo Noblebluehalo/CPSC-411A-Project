@@ -1,5 +1,8 @@
 package com.cpsc411a.projectapp.screens
 
+import android.database.sqlite.SQLiteException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,12 +26,22 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cpsc411a.projectapp.AppDatabase
 import com.cpsc411a.projectapp.AccountViewModel
+import com.cpsc411a.projectapp.LocalDataTransfer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONException
+import java.io.IOException
 
 @Composable
 fun ProfileScreen(
@@ -37,6 +50,8 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     viewModel: AccountViewModel = viewModel()
 ) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val account by remember(accountEmail) {
         viewModel.observeAccount(accountEmail)
     }.collectAsState(initial = null)
@@ -50,6 +65,68 @@ fun ProfileScreen(
     var confirmation by remember { mutableStateOf("") }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var deletePassword by remember { mutableStateOf("") }
+    var isTransferring by remember { mutableStateOf(false) }
+    var transferMessage by remember { mutableStateOf<String?>(null) }
+
+    val exportBackup = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                isTransferring = true
+                transferMessage = null
+                try {
+                    val json = withContext(Dispatchers.IO) {
+                        LocalDataTransfer(AppDatabase.getInstance(context)).export(accountEmail)
+                    }
+                    withContext(Dispatchers.IO) {
+                        LocalDataTransfer.writeBackup(context, uri, json)
+                    }
+                    transferMessage = "Local data backup exported."
+                } catch (error: IOException) {
+                    transferMessage = "Couldn't write the backup: ${error.message}"
+                } catch (error: SQLiteException) {
+                    transferMessage = "Couldn't read local data: ${error.message}"
+                } catch (error: IllegalArgumentException) {
+                    transferMessage = error.message ?: "The backup couldn't be created."
+                } catch (error: CancellationException) {
+                    throw error
+                } finally {
+                    isTransferring = false
+                }
+            }
+        }
+    }
+    val importBackup = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                isTransferring = true
+                transferMessage = null
+                try {
+                    val imported = withContext(Dispatchers.IO) {
+                        val transfer = LocalDataTransfer(AppDatabase.getInstance(context))
+                        val json = LocalDataTransfer.readBackup(context, uri)
+                        transfer.import(accountEmail, json)
+                    }
+                    transferMessage = "Imported data for $imported study spots."
+                } catch (error: IOException) {
+                    transferMessage = "Couldn't read the selected backup: ${error.message}"
+                } catch (error: JSONException) {
+                    transferMessage = "The selected file isn't a valid StudySpot backup."
+                } catch (error: SQLiteException) {
+                    transferMessage = "Couldn't save the imported data: ${error.message}"
+                } catch (error: IllegalArgumentException) {
+                    transferMessage = error.message ?: "The selected backup is invalid."
+                } catch (error: CancellationException) {
+                    throw error
+                } finally {
+                    isTransferring = false
+                }
+            }
+        }
+    }
 
     LaunchedEffect(message) {
         if (message == "Password changed.") {
@@ -118,6 +195,47 @@ fun ProfileScreen(
             ) {
                 if (isWorking) CircularProgressIndicator()
                 else Text("Save profile")
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
+            Text("Local data backup", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Export or merge this account's favorites, notes, ratings, recent spots, " +
+                    "and study spot listings. Passwords and account credentials are never included.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            transferMessage?.let {
+                Text(
+                    it,
+                    color = if (it.startsWith("Local data backup exported") ||
+                        it.startsWith("Imported data")
+                    ) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+            OutlinedButton(
+                onClick = {
+                    transferMessage = null
+                    exportBackup.launch("studyspot-backup.json")
+                },
+                enabled = !isTransferring,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Text(if (isTransferring) "Working..." else "Export local data")
+            }
+            OutlinedButton(
+                onClick = {
+                    transferMessage = null
+                    importBackup.launch(arrayOf("application/json", "text/*"))
+                },
+                enabled = !isTransferring,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Import local data")
             }
 
             Spacer(modifier = Modifier.height(28.dp))

@@ -13,6 +13,9 @@ interface StudySpotDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(spot: StudySpot)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertForImport(spot: StudySpot): Long
+
     @Delete
     suspend fun delete(spot: StudySpot)
 
@@ -37,6 +40,15 @@ interface StudySpotDao {
 
     @Query("SELECT spotId FROM account_favorites WHERE accountEmail = :accountEmail")
     fun getFavoriteIds(accountEmail: String): Flow<List<Int>>
+
+    @Query("SELECT * FROM account_spot_notes WHERE accountEmail = :accountEmail")
+    fun getPrivateNotes(accountEmail: String): Flow<List<AccountSpotNote>>
+
+    @Query("SELECT * FROM account_spot_ratings WHERE accountEmail = :accountEmail")
+    fun getPrivateRatings(accountEmail: String): Flow<List<AccountSpotRating>>
+
+    @Query("SELECT * FROM account_recent_spots WHERE accountEmail = :accountEmail")
+    fun getRecentSpotRecords(accountEmail: String): Flow<List<AccountRecentSpot>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addFavorite(favorite: AccountFavorite)
