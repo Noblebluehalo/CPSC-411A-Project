@@ -1,6 +1,19 @@
 package com.cpsc411a.projectapp
 
+import kotlinx.coroutines.flow.Flow
+
 class LocalAccountRepository(private val dao: LocalAccountDao) {
+    fun observeAccount(email: String): Flow<LocalAccount?> = dao.observeByEmail(email)
+
+    suspend fun updateProfile(
+        email: String,
+        displayName: String,
+        username: String
+    ): Boolean {
+        if (dao.usernameIsTaken(username, email)) return false
+        return dao.updateProfile(email, displayName, username) == 1
+    }
+
     suspend fun createAccount(
         displayName: String,
         email: String,

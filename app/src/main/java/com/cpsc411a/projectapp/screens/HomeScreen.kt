@@ -24,14 +24,16 @@ import com.cpsc411a.projectapp.ui.theme.ProjectappTheme
 fun HomeScreen(
     navController: NavController,
     email: String,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onProfileClick: () -> Unit
 ) {
     HomeScreenContent(
         onDiscoverClick = { navController.navigate(Routes.LIST) },
         onFavoritesClick = { navController.navigate(Routes.FAVORITE) },
         onManageSpotsClick = { navController.navigate(Routes.MANAGE_SPOTS) },
         email = email,
-        onSignOut = onSignOut
+        onSignOut = onSignOut,
+        onProfileClick = onProfileClick
     )
 }
 
@@ -41,7 +43,8 @@ fun HomeScreenContent(
     onFavoritesClick: () -> Unit,
     email: String = "",
     onSignOut: () -> Unit = {},
-    onManageSpotsClick: () -> Unit = {}
+    onManageSpotsClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -81,6 +84,14 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Manage spots")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onProfileClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Profile")
         }
 
         Spacer(modifier = Modifier.height(20.dp))

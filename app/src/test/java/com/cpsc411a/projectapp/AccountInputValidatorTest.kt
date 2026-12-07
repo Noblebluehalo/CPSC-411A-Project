@@ -63,6 +63,20 @@ class AccountInputValidatorTest {
         assertEquals("studytester", AccountInputValidator.normalizeLogin(" STUDYTESTER "))
     }
 
+    @Test
+    fun profileRequiresNameAndValidUsername() {
+        assertEquals(
+            "Enter your name.",
+            AccountInputValidator.validateProfile(" ", "valid-user")
+        )
+        assertEquals(
+            "Username must be 3-30 letters, numbers, dots, dashes, or underscores.",
+            AccountInputValidator.validateProfile("Tester", "bad username")
+        )
+        assertNull(AccountInputValidator.validateProfile(" Tester ", " TESTER_1 "))
+        assertEquals("tester_1", AccountInputValidator.normalizeUsername(" TESTER_1 "))
+    }
+
     private fun registration(
         displayName: String = "Tester",
         username: String = "studytester",

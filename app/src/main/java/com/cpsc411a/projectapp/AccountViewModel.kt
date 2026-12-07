@@ -28,6 +28,9 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
 
+    private val _messageIsError = MutableStateFlow(true)
+    val messageIsError: StateFlow<Boolean> = _messageIsError
+
     fun register(
         displayName: String,
         usernameInput: String,
@@ -78,6 +81,26 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         _message.value = null
     }
 
+    fun observeAccount(email: String) = repository.observeAccount(email)
+
+    fun updateProfile(email: String, displayName: String, usernameInput: String) {
+        val validationError = AccountInputValidator.validateProfile(displayName, usernameInput)
+        if (validationError != null) {
+            showMessage(validationError)
+            return
+        }
+
+        runAccountAction {
+            val saved = repository.updateProfile(
+                email = email,
+                displayName = displayName.trim(),
+                username = AccountInputValidator.normalizeUsername(usernameInput)
+            )
+            if (saved) showMessage("Profile saved.", isError = false)
+            else showMessage("That username is already in use.")
+        }
+    }
+
     fun clearMessage() {
         _message.value = null
     }
@@ -106,8 +129,9 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         _currentEmail.value = email
     }
 
-    private fun showMessage(value: String) {
+    private fun showMessage(value: String, isError: Boolean = true) {
         _message.value = value
+        _messageIsError.value = isError
     }
 
     private companion object {

@@ -48,6 +48,19 @@ object AccountInputValidator {
             null
         }
 
+    fun validateProfile(displayNameInput: String, usernameInput: String): String? {
+        val displayName = displayNameInput.trim()
+        val username = normalize(usernameInput)
+        return when {
+            displayName.isEmpty() -> "Enter your name."
+            !usernamePattern.matches(username) ->
+                "Username must be 3-30 letters, numbers, dots, dashes, or underscores."
+            else -> null
+        }
+    }
+
+    fun normalizeUsername(usernameInput: String): String = normalize(usernameInput)
+
     fun normalizeLogin(usernameInput: String): String = normalize(usernameInput)
 
     private fun normalize(value: String) = value.trim().lowercase(Locale.ROOT)

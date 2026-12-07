@@ -47,6 +47,22 @@ class AccountFavoritesRoomTest {
         assertTrue(spots.getFavorites("first@example.com").first().isEmpty())
     }
 
+    @Test
+    fun profileUpdatesKeepEmailAndRejectAnotherAccountsUsername() = runBlocking {
+        val dao = database.localAccountDao()
+        dao.insert(account("first@example.com", "first"))
+        dao.insert(account("second@example.com", "second"))
+        val repository = LocalAccountRepository(dao)
+
+        assertTrue(repository.updateProfile("first@example.com", "Updated Name", "updated"))
+        assertEquals("Updated Name", dao.findByUsername("first@example.com")?.displayName)
+        assertEquals("updated", dao.findByUsername("first@example.com")?.username)
+        assertTrue(
+            !repository.updateProfile("first@example.com", "Changed", "second")
+        )
+        assertEquals("first@example.com", dao.findByUsername("updated")?.email)
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,
