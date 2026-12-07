@@ -34,6 +34,13 @@ class StudySpotRepository(private val dao: StudySpotDao) {
         dao.removePrivateRating(accountEmail, spotId)
     }
 
+    fun getRecentSpots(accountEmail: String, limit: Int = 5) =
+        dao.getRecentSpots(accountEmail, limit)
+
+    suspend fun recordRecentSpot(accountEmail: String, spotId: Int, viewedAt: Long) {
+        dao.recordRecentSpot(AccountRecentSpot(accountEmail, spotId, viewedAt))
+    }
+
     suspend fun insert(spot: StudySpot) = dao.insert(spot)
     suspend fun delete(spot: StudySpot) = dao.delete(spot)
 }

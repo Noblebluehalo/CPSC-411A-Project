@@ -69,4 +69,19 @@ interface StudySpotDao {
             "WHERE accountEmail = :accountEmail AND spotId = :spotId"
     )
     suspend fun removePrivateRating(accountEmail: String, spotId: Int)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun recordRecentSpot(recentSpot: AccountRecentSpot)
+
+    @Query(
+        """
+        SELECT StudySpot.* FROM StudySpot
+        INNER JOIN account_recent_spots
+            ON StudySpot.id = account_recent_spots.spotId
+        WHERE account_recent_spots.accountEmail = :accountEmail
+        ORDER BY account_recent_spots.viewedAt DESC, StudySpot.name COLLATE NOCASE ASC
+        LIMIT :limit
+        """
+    )
+    fun getRecentSpots(accountEmail: String, limit: Int): Flow<List<StudySpot>>
 }

@@ -16,12 +16,13 @@ StudySpot is a native Android app for discovering places to study around Fullert
 - Save and remove favorite spots
 - Save private, account-specific notes about study spots
 - Save personal spot ratings without publishing reviews
+- Reopen recently viewed study spots from the home screen
 - Use the app's local Room database without a backend or internet API
 
 ## Screens
 
 - **Account** - register or sign in
-- **Home** - access discovery and favorites
+- **Home** - access discovery, favorites, and recently viewed spots
 - **Study Spots** - search, filter, sort, and select locations
 - **Manage Spots** - add, edit, and delete study spots
 - **Details** - view amenities, keep private notes and ratings, share a spot, and open directions
@@ -85,7 +86,7 @@ The app stores accounts and study spots in the local Room database `studyspot.db
 
 - Passwords are stored as salted PBKDF2 hashes, not plaintext
 - Account data and favorites remain on the device
-- Favorites, notes, and personal ratings are private to each local account
+- Favorites, notes, ratings, and recent history are private to each local account
 - Users can edit their local profile, change their password, and delete their account
 - Local account and study-spot data are excluded from Android cloud backup and device transfer
 - Accounts do not sync across devices

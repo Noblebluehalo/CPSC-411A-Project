@@ -185,6 +185,39 @@ class AccountFavoritesRoomTest {
         assertEquals(null, spots.getPrivateRating("first@example.com", spotId).first())
     }
 
+    @Test
+    fun recentlyViewedSpotsAreAccountScopedOrderedAndLimited() = runBlocking {
+        val accounts = database.localAccountDao()
+        val spots = database.studySpotDao()
+        accounts.insert(account("first@example.com", "first"))
+        accounts.insert(account("second@example.com", "second"))
+        spots.insert(spot())
+        spots.insert(spot().copy(name = "Second Library"))
+        val spotIds = spots.getAll().first().associateBy { it.name }
+        val firstId = spotIds["Test Library"]?.id ?: error("First spot should have an id")
+        val secondId = spotIds["Second Library"]?.id ?: error("Second spot should have an id")
+
+        spots.recordRecentSpot(AccountRecentSpot("first@example.com", firstId, 100L))
+        spots.recordRecentSpot(AccountRecentSpot("first@example.com", secondId, 200L))
+        spots.recordRecentSpot(AccountRecentSpot("second@example.com", firstId, 300L))
+
+        assertEquals(
+            listOf("Second Library", "Test Library"),
+            spots.getRecentSpots("first@example.com", 2).first().map { it.name }
+        )
+        assertEquals(
+            listOf("Test Library"),
+            spots.getRecentSpots("second@example.com", 2).first().map { it.name }
+        )
+        assertEquals(
+            listOf("Second Library"),
+            spots.getRecentSpots("first@example.com", 1).first().map { it.name }
+        )
+
+        accounts.deleteByEmail("first@example.com")
+        assertTrue(spots.getRecentSpots("first@example.com", 5).first().isEmpty())
+    }
+
     private fun account(email: String, username: String) = LocalAccount(
         email = email,
         displayName = username,

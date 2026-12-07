@@ -14,9 +14,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LocalAccount::class,
         AccountFavorite::class,
         AccountSpotNote::class,
-        AccountSpotRating::class
+        AccountSpotRating::class,
+        AccountRecentSpot::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = false
 )
 @androidx.room.TypeConverters(OpeningScheduleConverter::class)
@@ -50,8 +51,30 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_7_8,
                 MIGRATION_8_9,
                 MIGRATION_9_10,
-                MIGRATION_10_11
+                MIGRATION_10_11,
+                MIGRATION_11_12
             )
+
+        private val MIGRATION_11_12 = Migration(11, 12) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS account_recent_spots (
+                    accountEmail TEXT NOT NULL,
+                    spotId INTEGER NOT NULL,
+                    viewedAt INTEGER NOT NULL,
+                    PRIMARY KEY(accountEmail, spotId),
+                    FOREIGN KEY(accountEmail) REFERENCES local_accounts(email)
+                        ON UPDATE CASCADE ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id)
+                        ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_account_recent_spots_spotId " +
+                    "ON account_recent_spots (spotId)"
+            )
+        }
 
         private val MIGRATION_10_11 = Migration(10, 11) { database ->
             database.execSQL(

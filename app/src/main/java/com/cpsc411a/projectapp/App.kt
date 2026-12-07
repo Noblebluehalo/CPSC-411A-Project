@@ -35,7 +35,10 @@ fun App(modifier: Modifier = Modifier) {
                     navController = navController,
                     email = currentEmail.orEmpty(),
                     onSignOut = accountViewModel::signOut,
-                    onProfileClick = { navController.navigate(Routes.PROFILE) }
+                    onProfileClick = { navController.navigate(Routes.PROFILE) },
+                    onRecentSpotClick = { id ->
+                        navController.navigate("${Routes.DETAIL}/$id")
+                    }
                 )
             }
             composable(Routes.LIST) {

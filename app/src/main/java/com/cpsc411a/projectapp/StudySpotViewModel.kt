@@ -43,6 +43,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     val privateNoteMessage: StateFlow<String?> = _privateNoteMessage
     private val _privateRatingMessage = MutableStateFlow<String?>(null)
     val privateRatingMessage: StateFlow<String?> = _privateRatingMessage
+    private val _recentViewMessage = MutableStateFlow<String?>(null)
+    val recentViewMessage: StateFlow<String?> = _recentViewMessage
 
     val spots: StateFlow<List<SpotWithDistance>> =
         combine(repository.getAll(), userLocation) { list, loc ->
@@ -130,6 +132,19 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
 
     fun getPrivateRating(accountEmail: String, spotId: Int) =
         repository.getPrivateRating(accountEmail, spotId)
+
+    fun getRecentSpots(accountEmail: String) = repository.getRecentSpots(accountEmail)
+
+    fun recordRecentSpot(accountEmail: String, spotId: Int) {
+        viewModelScope.launch {
+            try {
+                repository.recordRecentSpot(accountEmail, spotId, System.currentTimeMillis())
+                _recentViewMessage.value = null
+            } catch (error: SQLiteException) {
+                _recentViewMessage.value = "Couldn't update recently viewed study spots."
+            }
+        }
+    }
 
     fun savePrivateRating(accountEmail: String, spotId: Int, rating: Int) {
         updatePrivateRating(accountEmail, spotId) {

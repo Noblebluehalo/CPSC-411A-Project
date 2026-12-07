@@ -78,6 +78,10 @@ fun DetailScreen(
     }
 
     val selectedSpot = spot!!
+    LaunchedEffect(accountEmail, selectedSpot.id) {
+        selectedSpot.id?.let { viewModel.recordRecentSpot(accountEmail, it) }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
