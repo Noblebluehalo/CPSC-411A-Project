@@ -105,6 +105,8 @@ The local account implementation is intended for this application, demonstration
 
 ## Tests
 
+GitHub Actions runs the unit tests, compiles Android instrumentation tests, and builds the debug app on pushes and pull requests.
+
 Run all local unit tests:
 
 ```powershell
