@@ -37,17 +37,21 @@ fun App(modifier: Modifier = Modifier) {
                 )
             }
             composable(Routes.LIST) {
-                ListScreen(navController)
+                ListScreen(navController, currentEmail.orEmpty())
             }
             composable(Routes.FAVORITE) {
-                FavoriteScreen(navController)
+                FavoriteScreen(navController, currentEmail.orEmpty())
             }
             composable(Routes.MANAGE_SPOTS) {
                 ManageSpotsScreen(navController)
             }
             composable("${Routes.DETAIL}/{spotId}") { backStackEntry ->
                 val spotId = backStackEntry.arguments?.getString("spotId")?.toIntOrNull()
-                DetailScreen(navController = navController, spotId = spotId)
+                DetailScreen(
+                    navController = navController,
+                    spotId = spotId,
+                    accountEmail = currentEmail.orEmpty()
+                )
             }
         }
     }

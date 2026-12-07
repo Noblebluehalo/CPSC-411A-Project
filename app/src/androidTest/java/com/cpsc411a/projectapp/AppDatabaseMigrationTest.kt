@@ -8,7 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
 
@@ -34,7 +34,7 @@ class AppDatabaseMigrationTest {
             val account = database.localAccountDao().findByUsername("existing-user")
 
             assertEquals("Existing address", existingSpot.address)
-            assertFalse(existingSpot.isFavorite)
+            assertTrue(existingSpot.isFavorite)
             assertEquals("Study spot", existingSpot.category)
             assertEquals("Hours not verified.", existingSpot.openingHours)
             assertEquals(0.0, existingSpot.rating, 0.0)
@@ -49,6 +49,11 @@ class AppDatabaseMigrationTest {
             assertEquals(true, sampleSpot.hasIndoorSeating)
             assertEquals(true, sampleSpot.isWheelchairAccessible)
             assertEquals("existing@example.com", account?.email)
+            assertEquals(
+                listOf("Existing spot"),
+                database.studySpotDao().getFavorites("existing@example.com")
+                    .first().map { it.name }
+            )
         } finally {
             database.close()
             context.deleteDatabase(databaseName)
@@ -97,7 +102,7 @@ class AppDatabaseMigrationTest {
                     latitude, longitude, isFavorite
                 ) VALUES (
                     1, 'Existing spot', 'Existing address', 'Quiet', 1, 1,
-                    33.88, -117.88, 0
+                    33.88, -117.88, 1
                 )
                 """.trimIndent()
             )

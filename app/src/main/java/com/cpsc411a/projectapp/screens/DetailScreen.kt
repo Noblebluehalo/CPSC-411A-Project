@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,11 +31,15 @@ import com.cpsc411a.projectapp.venueAttributeLabels
 fun DetailScreen(
     navController: NavController,
     spotId: Int?,
+    accountEmail: String,
     viewModel: StudySpotViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val spotState = spotId?.let { viewModel.getSpot(it).collectAsState(initial = null) }
     val spot = spotState?.value
+    val favoriteIds by remember(accountEmail) {
+        viewModel.getFavoriteIds(accountEmail)
+    }.collectAsState(initial = emptyList<Int>().toSet())
 
     if (spot == null) {
         Column(
@@ -112,11 +117,17 @@ fun DetailScreen(
             }
             OutlinedButton(
                 onClick = {
-                    viewModel.setFavorite(selectedSpot, !selectedSpot.isFavorite)
+                    viewModel.setFavorite(
+                        accountEmail,
+                        selectedSpot,
+                        selectedSpot.id !in favoriteIds
+                    )
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(if (selectedSpot.isFavorite) "Unfavorite" else "Favorite")
+                Text(
+                    if (selectedSpot.id in favoriteIds) "Unfavorite" else "Favorite"
+                )
             }
         }
 

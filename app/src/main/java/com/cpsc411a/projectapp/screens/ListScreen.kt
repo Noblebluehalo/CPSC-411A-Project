@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -48,11 +49,16 @@ import com.cpsc411a.projectapp.venueAttributeLabels
 
 @Composable
 fun ListScreen(
-    navController: NavController, viewModel: StudySpotViewModel = viewModel()
+    navController: NavController,
+    accountEmail: String,
+    viewModel: StudySpotViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val spots by viewModel.spots.collectAsState()
     val locationStatus by viewModel.locationStatus.collectAsState()
+    val favoriteIds by remember(accountEmail) {
+        viewModel.getFavoriteIds(accountEmail)
+    }.collectAsState(initial = emptyList<Int>().toSet())
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var wifiOnly by remember { mutableStateOf(false) }
@@ -287,8 +293,9 @@ fun ListScreen(
                 items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
                     SpotCard(
                         item = item,
+                    isFavorite = item.spot.id in favoriteIds,
                         onFavoriteClick = { isFavorite ->
-                            viewModel.setFavorite(item.spot, isFavorite)
+                        viewModel.setFavorite(accountEmail, item.spot, isFavorite)
                         },
                         onClick = {
                             item.spot.id?.let { id ->
@@ -320,6 +327,7 @@ fun ListScreen(
 @Composable
 private fun SpotCard(
     item: SpotWithDistance,
+    isFavorite: Boolean,
     onFavoriteClick: (Boolean) -> Unit,
     onClick: () -> Unit
 ) {
@@ -365,12 +373,12 @@ private fun SpotCard(
                 Text("%.1f mi away".format(it), style = MaterialTheme.typography.labelLarge)
             }
             OutlinedButton(
-                onClick = { onFavoriteClick(!spot.isFavorite) },
+                onClick = { onFavoriteClick(!isFavorite) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             ) {
-                Text(if (spot.isFavorite) "Remove from Favorites" else "Add to Favorites")
+                Text(if (isFavorite) "Remove from Favorites" else "Add to Favorites")
             }
         }
     }

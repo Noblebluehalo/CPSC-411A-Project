@@ -19,15 +19,30 @@ interface StudySpotDao {
     @Query("SELECT * FROM StudySpot")
     fun getAll(): Flow<List<StudySpot>>
 
-    @Query("SELECT * FROM StudySpot WHERE isFavorite = 1")
-    fun getFavorites(): Flow<List<StudySpot>>
-
-    @Query("UPDATE StudySpot SET isFavorite = :isFavorite WHERE id = :id")
-    suspend fun setFavorite(id: Int, isFavorite: Boolean)
-
     @Query("SELECT * FROM StudySpot WHERE id = :id")
     fun getById(id: Int): Flow<StudySpot?>
 
     @Query("SELECT COUNT(*) FROM StudySpot")
     suspend fun count(): Int
+
+    @Query(
+        """
+        SELECT StudySpot.* FROM StudySpot
+        INNER JOIN account_favorites ON StudySpot.id = account_favorites.spotId
+        WHERE account_favorites.accountEmail = :accountEmail
+        ORDER BY StudySpot.name
+        """
+    )
+    fun getFavorites(accountEmail: String): Flow<List<StudySpot>>
+
+    @Query("SELECT spotId FROM account_favorites WHERE accountEmail = :accountEmail")
+    fun getFavoriteIds(accountEmail: String): Flow<List<Int>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addFavorite(favorite: AccountFavorite)
+
+    @Query(
+        "DELETE FROM account_favorites WHERE accountEmail = :accountEmail AND spotId = :spotId"
+    )
+    suspend fun removeFavorite(accountEmail: String, spotId: Int)
 }

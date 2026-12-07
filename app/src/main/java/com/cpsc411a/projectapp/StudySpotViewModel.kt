@@ -50,13 +50,6 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val favorites: StateFlow<List<StudySpot>> =
-        repository.getFavorites().stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
-
     init {
         viewModelScope.launch {
             if (!dataPreferences.getBoolean(KEY_SAMPLE_DATA_SEEDED, false)) {
@@ -101,12 +94,16 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         _locationStatus.value = LocationStatus.DENIED
     }
 
-    fun setFavorite(spot: StudySpot, isFavorite: Boolean) {
+    fun setFavorite(accountEmail: String, spot: StudySpot, isFavorite: Boolean) {
         val id = spot.id ?: return
         viewModelScope.launch {
-            repository.setFavorite(id, isFavorite)
+            repository.setFavorite(accountEmail, id, isFavorite)
         }
     }
+
+    fun getFavorites(accountEmail: String) = repository.getFavorites(accountEmail)
+
+    fun getFavoriteIds(accountEmail: String) = repository.getFavoriteIds(accountEmail)
 
     fun saveSpot(spot: StudySpot) {
         runSpotAction("Study spot saved.", "Couldn't save the study spot.") {

@@ -8,7 +8,11 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StudySpot::class, LocalAccount::class], version = 8, exportSchema = false)
+@Database(
+    entities = [StudySpot::class, LocalAccount::class, AccountFavorite::class],
+    version = 9,
+    exportSchema = false
+)
 @androidx.room.TypeConverters(OpeningScheduleConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
@@ -37,7 +41,8 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_4_5,
                 MIGRATION_5_6,
                 MIGRATION_6_7,
-                MIGRATION_7_8
+                MIGRATION_7_8,
+                MIGRATION_8_9
             )
 
         private val MIGRATION_1_2 = Migration(1, 2) { database ->
@@ -307,6 +312,37 @@ abstract class AppDatabase : RoomDatabase() {
                     'Downtown Fullerton Cafe', 'Anaheim Central Library',
                     'Brea Mall Food Court'
                 )
+                """.trimIndent()
+            )
+        }
+
+        private val MIGRATION_8_9 = Migration(8, 9) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS account_favorites (
+                    accountEmail TEXT NOT NULL,
+                    spotId INTEGER NOT NULL,
+                    PRIMARY KEY(accountEmail, spotId),
+                    FOREIGN KEY(accountEmail) REFERENCES local_accounts(email)
+                        ON UPDATE CASCADE ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id)
+                        ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_account_favorites_spotId " +
+                    "ON account_favorites (spotId)"
+            )
+            database.execSQL(
+                """
+                INSERT OR IGNORE INTO account_favorites (accountEmail, spotId)
+                SELECT (
+                    SELECT email FROM local_accounts ORDER BY email LIMIT 1
+                ), id
+                FROM StudySpot
+                WHERE isFavorite = 1
+                    AND EXISTS (SELECT 1 FROM local_accounts)
                 """.trimIndent()
             )
         }

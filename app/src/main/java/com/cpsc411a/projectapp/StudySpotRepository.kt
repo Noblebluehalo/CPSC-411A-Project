@@ -4,12 +4,17 @@ import kotlinx.coroutines.flow.Flow
 
 class StudySpotRepository(private val dao: StudySpotDao) {
     fun getAll(): Flow<List<StudySpot>> = dao.getAll()
-    fun getFavorites(): Flow<List<StudySpot>> = dao.getFavorites()
+    fun getFavorites(accountEmail: String): Flow<List<StudySpot>> =
+        dao.getFavorites(accountEmail)
+    fun getFavoriteIds(accountEmail: String): Flow<List<Int>> =
+        dao.getFavoriteIds(accountEmail)
     fun getById(id: Int): Flow<StudySpot?> = dao.getById(id)
 
     suspend fun count(): Int = dao.count()
-    suspend fun setFavorite(id: Int, isFavorite: Boolean) =
-        dao.setFavorite(id, isFavorite)
+    suspend fun setFavorite(accountEmail: String, id: Int, isFavorite: Boolean) {
+        if (isFavorite) dao.addFavorite(AccountFavorite(accountEmail, id))
+        else dao.removeFavorite(accountEmail, id)
+    }
 
     suspend fun insert(spot: StudySpot) = dao.insert(spot)
     suspend fun delete(spot: StudySpot) = dao.delete(spot)

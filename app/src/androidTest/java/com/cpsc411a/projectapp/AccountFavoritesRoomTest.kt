@@ -1,0 +1,67 @@
+package com.cpsc411a.projectapp
+
+import androidx.room.Room
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class AccountFavoritesRoomTest {
+    private lateinit var database: AppDatabase
+
+    @Before
+    fun createDatabase() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+    }
+
+    @After
+    fun closeDatabase() {
+        database.close()
+    }
+
+    @Test
+    fun favoritesArePrivateToEachAccountAndRemovedWithSpot() = runBlocking {
+        val accounts = database.localAccountDao()
+        val spots = database.studySpotDao()
+        accounts.insert(account("first@example.com", "first"))
+        accounts.insert(account("second@example.com", "second"))
+        spots.insert(spot())
+        val spotId = spots.getAll().first().single().id ?: error("Spot should have an id")
+
+        assertTrue(spots.getFavorites("first@example.com").first().isEmpty())
+        assertTrue(spots.getFavorites("second@example.com").first().isEmpty())
+
+        val repository = StudySpotRepository(spots)
+        repository.setFavorite("first@example.com", spotId, true)
+
+        assertEquals(1, spots.getFavorites("first@example.com").first().size)
+        assertTrue(spots.getFavorites("second@example.com").first().isEmpty())
+
+        spots.delete(spots.getById(spotId).first() ?: error("Spot should exist"))
+
+        assertTrue(spots.getFavorites("first@example.com").first().isEmpty())
+    }
+
+    private fun account(email: String, username: String) = LocalAccount(
+        email = email,
+        displayName = username,
+        username = username,
+        passwordSalt = "salt",
+        passwordHash = "hash"
+    )
+
+    private fun spot() = StudySpot(
+        name = "Test Library",
+        address = "1 Test Street",
+        noiseLevel = "Quiet",
+        hasWifi = true,
+        hasElectricity = true,
+        latitude = 33.0,
+        longitude = -117.0
+    )
+}
