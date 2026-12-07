@@ -12,7 +12,8 @@ class StudySpotFilterTest {
         outlets: Boolean = true,
         rating: Double = 0.0,
         distanceMiles: Double? = null,
-        category: String = "Study spot"
+        category: String = "Study spot",
+        description: String = "Sample details"
     ) = SpotWithDistance(
         StudySpot(
             name = name,
@@ -22,8 +23,9 @@ class StudySpotFilterTest {
             hasElectricity = outlets,
             latitude = 0.0,
             longitude = 0.0,
-            rating = rating,
-            category = category
+            category = category,
+            description = description,
+            rating = rating
         ),
         distanceMiles = distanceMiles
     )
@@ -58,6 +60,33 @@ class StudySpotFilterTest {
     }
 
     @Test
+    fun distanceLimitIncludesExactBoundary() {
+        val result = filterStudySpots(
+            listOf(
+                spot("At boundary", distanceMiles = 5.0),
+                spot("Outside boundary", distanceMiles = 5.01)
+            ),
+            StudySpotFilter(maxDistanceMiles = 5.0)
+        )
+
+        assertEquals(listOf("At boundary"), result.map { it.spot.name })
+    }
+
+    @Test
+    fun nearestSortPutsUnknownDistancesAfterKnownDistances() {
+        val result = filterStudySpots(
+            listOf(
+                spot("Unknown", distanceMiles = null),
+                spot("Far", distanceMiles = 4.0),
+                spot("Near", distanceMiles = 1.0)
+            ),
+            StudySpotFilter(sortBy = StudySpotSort.NEAREST)
+        )
+
+        assertEquals(listOf("Near", "Far", "Unknown"), result.map { it.spot.name })
+    }
+
+    @Test
     fun ratingFilterAndSortUseRatingValues() {
         val result = filterStudySpots(
             listOf(
@@ -76,6 +105,16 @@ class StudySpotFilterTest {
         val result = filterStudySpots(
             listOf(spot("Quiet Place", category = "Public library")),
             StudySpotFilter(query = "library")
+        )
+
+        assertEquals(listOf("Quiet Place"), result.map { it.spot.name })
+    }
+
+    @Test
+    fun searchMatchesDescriptionWithoutCaseSensitivity() {
+        val result = filterStudySpots(
+            listOf(spot("Quiet Place", description = "Outdoor garden seating")),
+            StudySpotFilter(query = "GARDEN")
         )
 
         assertEquals(listOf("Quiet Place"), result.map { it.spot.name })
