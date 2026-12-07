@@ -42,6 +42,10 @@ class AppDatabaseMigrationTest {
             assertEquals("University library", sampleSpot.category)
             assertEquals(4.4, sampleSpot.rating, 0.0)
             assertEquals(126, sampleSpot.reviewCount)
+            assertEquals(
+                listOf(OpeningInterval(420, 1380)),
+                sampleSpot.weeklyHours.days[java.time.DayOfWeek.MONDAY]
+            )
             assertEquals("existing@example.com", account?.email)
         } finally {
             database.close()

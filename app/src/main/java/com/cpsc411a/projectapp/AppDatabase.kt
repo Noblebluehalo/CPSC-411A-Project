@@ -8,7 +8,8 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StudySpot::class, LocalAccount::class], version = 6, exportSchema = false)
+@Database(entities = [StudySpot::class, LocalAccount::class], version = 7, exportSchema = false)
+@androidx.room.TypeConverters(OpeningScheduleConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
     abstract fun localAccountDao(): LocalAccountDao
@@ -29,7 +30,14 @@ abstract class AppDatabase : RoomDatabase() {
             }
 
         fun migrations(): Array<Migration> =
-            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            arrayOf(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7
+            )
 
         private val MIGRATION_1_2 = Migration(1, 2) { database ->
             database.execSQL(
@@ -198,6 +206,31 @@ abstract class AppDatabase : RoomDatabase() {
                         ELSE reviewCount
                     END
                 WHERE category = 'Study spot'
+                """.trimIndent()
+            )
+        }
+
+        private val MIGRATION_6_7 = Migration(6, 7) { database ->
+            database.execSQL(
+                "ALTER TABLE StudySpot ADD COLUMN weeklyHours TEXT NOT NULL DEFAULT ''"
+            )
+            database.execSQL(
+                """
+                UPDATE StudySpot SET weeklyHours = CASE name
+                    WHEN 'Pollak Library' THEN '1:420-1380;2:420-1380;3:420-1380;4:420-1380;5:420-1020;6:600-1080;7:600-1080'
+                    WHEN 'The Night Owl' THEN '1:420-1380;2:420-1380;3:420-1380;4:420-1380;5:420-1380;6:420-1380;7:420-1380'
+                    WHEN 'Play Coffee' THEN '1:420-1140;2:420-1140;3:420-1140;4:420-1140;5:420-1140;6:420-1140;7:420-1140'
+                    WHEN 'Titan Student Union' THEN '1:420-1320;2:420-1320;3:420-1320;4:420-1320;5:420-1320;6:540-1200;7:540-1200'
+                    WHEN 'Mihaylo Hall Study Lounge' THEN '1:480-1260;2:480-1260;3:480-1260;4:480-1260;5:480-1260'
+                    WHEN 'Fullerton Arboretum' THEN '1:480-960;2:480-960;3:480-960;4:480-960;5:480-960;6:480-960;7:480-960'
+                    WHEN 'Fullerton Public Library' THEN '1:600-1200;2:600-1200;3:600-1200;4:600-1200;5:600-1020;6:600-1020'
+                    WHEN 'Hillcrest Park' THEN '1:360-1320;2:360-1320;3:360-1320;4:360-1320;5:360-1320;6:360-1320;7:360-1320'
+                    WHEN 'Downtown Fullerton Cafe' THEN '1:480-1200;2:480-1200;3:480-1200;4:480-1200;5:480-1200;6:480-1200;7:480-1200'
+                    WHEN 'Anaheim Central Library' THEN '1:600-1200;2:600-1200;3:600-1200;4:600-1200;5:600-1020;6:600-1020'
+                    WHEN 'Brea Mall Food Court' THEN '1:600-1260;2:600-1260;3:600-1260;4:600-1260;5:600-1260;6:600-1260;7:600-1260'
+                    ELSE ''
+                END
+                WHERE weeklyHours = ''
                 """.trimIndent()
             )
         }

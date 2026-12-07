@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import java.time.DayOfWeek
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -163,7 +164,18 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                     description = "Campus library with individual study areas, group tables, and printer access.",
                     openingHours = "Sample hours: Mon-Thu 7 AM-11 PM; Fri 7 AM-5 PM; Sat-Sun 10 AM-6 PM",
                     rating = 4.4,
-                    reviewCount = 126
+                    reviewCount = 126,
+                    weeklyHours = OpeningSchedule(
+                        mapOf(
+                            java.time.DayOfWeek.MONDAY to listOf(OpeningInterval(420, 1380)),
+                            java.time.DayOfWeek.TUESDAY to listOf(OpeningInterval(420, 1380)),
+                            java.time.DayOfWeek.WEDNESDAY to listOf(OpeningInterval(420, 1380)),
+                            java.time.DayOfWeek.THURSDAY to listOf(OpeningInterval(420, 1380)),
+                            java.time.DayOfWeek.FRIDAY to listOf(OpeningInterval(420, 1020)),
+                            java.time.DayOfWeek.SATURDAY to listOf(OpeningInterval(600, 1080)),
+                            java.time.DayOfWeek.SUNDAY to listOf(OpeningInterval(600, 1080))
+                        )
+                    )
                 )
             )
             insert(
@@ -179,7 +191,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                     description = "Late-night cafe with indoor seating suited to evening study sessions.",
                     openingHours = "Sample hours: Daily 7 AM-11 PM",
                     rating = 4.3,
-                    reviewCount = 84
+                    reviewCount = 84,
+                    weeklyHours = OpeningSchedule.daily(420, 1380)
                 )
             )
             insert(
@@ -195,7 +208,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                     description = "Downtown coffee shop with a relaxed atmosphere and workspace seating.",
                     openingHours = "Sample hours: Daily 7 AM-7 PM",
                     rating = 4.5,
-                    reviewCount = 57
+                    reviewCount = 57,
+                    weeklyHours = OpeningSchedule.daily(420, 1140)
                 )
             )
         }
@@ -208,7 +222,18 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Campus hub with food, lounges, and shared student seating.",
                 openingHours = "Sample hours: Mon-Fri 7 AM-10 PM; Sat-Sun 9 AM-8 PM",
                 rating = 4.1,
-                reviewCount = 92
+                reviewCount = 92,
+                weeklyHours = OpeningSchedule(
+                    DayOfWeek.values().associateWith {
+                        listOf(
+                            if (it.value <= DayOfWeek.FRIDAY.value) {
+                                OpeningInterval(420, 1320)
+                            } else {
+                                OpeningInterval(540, 1200)
+                            }
+                        )
+                    }
+                )
             ),
             StudySpot(
                 name = "Mihaylo Hall Study Lounge", address = "800 N State College Blvd, Fullerton",
@@ -218,7 +243,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Indoor campus study area with tables and nearby classrooms.",
                 openingHours = "Sample hours: Mon-Fri 8 AM-9 PM; weekends vary",
                 rating = 4.0,
-                reviewCount = 38
+                reviewCount = 38,
+                weeklyHours = OpeningSchedule.weekdays(480, 1260)
             ),
             StudySpot(
                 name = "Fullerton Arboretum", address = "1900 Associated Rd, Fullerton",
@@ -228,7 +254,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Outdoor botanical garden with peaceful paths and open-air seating.",
                 openingHours = "Sample hours: Daily 8 AM-4 PM",
                 rating = 4.6,
-                reviewCount = 73
+                reviewCount = 73,
+                weeklyHours = OpeningSchedule.daily(480, 960)
             ),
             StudySpot(
                 name = "Fullerton Public Library", address = "353 W Commonwealth Ave, Fullerton",
@@ -238,7 +265,17 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Public library with quiet reading rooms, public computers, and study tables.",
                 openingHours = "Sample hours: Mon-Thu 10 AM-8 PM; Fri-Sat 10 AM-5 PM; Sun closed",
                 rating = 4.2,
-                reviewCount = 114
+                reviewCount = 114,
+                weeklyHours = OpeningSchedule(
+                    mapOf(
+                        DayOfWeek.MONDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.TUESDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.WEDNESDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.THURSDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.FRIDAY to listOf(OpeningInterval(600, 1020)),
+                        DayOfWeek.SATURDAY to listOf(OpeningInterval(600, 1020))
+                    )
+                )
             ),
             StudySpot(
                 name = "Hillcrest Park", address = "1155 N Harbor Blvd, Fullerton",
@@ -248,7 +285,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Open green space with benches and outdoor seating areas.",
                 openingHours = "Sample hours: Daily 6 AM-10 PM",
                 rating = 4.3,
-                reviewCount = 61
+                reviewCount = 61,
+                weeklyHours = OpeningSchedule.daily(360, 1320)
             ),
             StudySpot(
                 name = "Downtown Fullerton Cafe", address = "Downtown Fullerton",
@@ -258,7 +296,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Example downtown cafe entry; check the venue for current details.",
                 openingHours = "Sample hours: Daily 8 AM-8 PM",
                 rating = 3.9,
-                reviewCount = 24
+                reviewCount = 24,
+                weeklyHours = OpeningSchedule.daily(480, 1200)
             ),
             StudySpot(
                 name = "Anaheim Central Library", address = "500 W Broadway, Anaheim",
@@ -268,7 +307,17 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Public library with reading spaces, study tables, and computer access.",
                 openingHours = "Sample hours: Mon-Thu 10 AM-8 PM; Fri-Sat 10 AM-5 PM; Sun closed",
                 rating = 4.4,
-                reviewCount = 105
+                reviewCount = 105,
+                weeklyHours = OpeningSchedule(
+                    mapOf(
+                        DayOfWeek.MONDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.TUESDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.WEDNESDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.THURSDAY to listOf(OpeningInterval(600, 1200)),
+                        DayOfWeek.FRIDAY to listOf(OpeningInterval(600, 1020)),
+                        DayOfWeek.SATURDAY to listOf(OpeningInterval(600, 1020))
+                    )
+                )
             ),
             StudySpot(
                 name = "Brea Mall Food Court", address = "1065 Brea Mall, Brea",
@@ -278,7 +327,8 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 description = "Indoor food court with multiple dining options and shared tables.",
                 openingHours = "Sample hours: Daily 10 AM-9 PM",
                 rating = 3.8,
-                reviewCount = 47
+                reviewCount = 47,
+                weeklyHours = OpeningSchedule.daily(600, 1260)
             )
         )
         extraSpots.forEach { repository.insert(it) }
