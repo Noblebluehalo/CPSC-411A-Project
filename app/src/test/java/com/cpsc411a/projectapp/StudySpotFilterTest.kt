@@ -153,4 +153,29 @@ class StudySpotFilterTest {
 
         assertEquals(listOf("Alpha", "Zulu"), result.map { it.spot.name })
     }
+
+    @Test
+    fun shareTextIncludesUsefulPublicSpotDetails() {
+        val shareText = buildStudySpotShareText(
+            StudySpot(
+                name = "Quiet Library",
+                address = "1 Test Street",
+                noiseLevel = "Quiet",
+                hasWifi = true,
+                hasElectricity = true,
+                latitude = 33.0,
+                longitude = -117.0,
+                category = "Public library",
+                description = "A quiet place to study.",
+                openingHours = "Sample hours: Daily 8 AM-8 PM"
+            )
+        )
+
+        assertTrue(shareText.contains("Quiet Library"))
+        assertTrue(shareText.contains("Public library"))
+        assertTrue(shareText.contains("1 Test Street"))
+        assertTrue(shareText.contains("A quiet place to study."))
+        assertTrue(shareText.contains("Sample hours"))
+        assertTrue(!shareText.contains("private"))
+    }
 }

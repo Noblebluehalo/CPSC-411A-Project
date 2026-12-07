@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.cpsc411a.projectapp.StudySpotViewModel
+import com.cpsc411a.projectapp.buildStudySpotShareText
 import com.cpsc411a.projectapp.venueAttributeLabels
 
 @Composable
@@ -213,6 +214,22 @@ fun DetailScreen(
                     if (selectedSpot.id in favoriteIds) "Unfavorite" else "Favorite"
                 )
             }
+        }
+
+        OutlinedButton(
+            onClick = {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, selectedSpot.name)
+                    putExtra(Intent.EXTRA_TEXT, buildStudySpotShareText(selectedSpot))
+                }
+                context.startActivity(
+                    Intent.createChooser(shareIntent, "Share study spot")
+                )
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+        ) {
+            Text("Share spot")
         }
 
         OutlinedButton(
