@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StudySpot::class, LocalAccount::class], version = 7, exportSchema = false)
+@Database(entities = [StudySpot::class, LocalAccount::class], version = 8, exportSchema = false)
 @androidx.room.TypeConverters(OpeningScheduleConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
@@ -36,7 +36,8 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_3_4,
                 MIGRATION_4_5,
                 MIGRATION_5_6,
-                MIGRATION_6_7
+                MIGRATION_6_7,
+                MIGRATION_7_8
             )
 
         private val MIGRATION_1_2 = Migration(1, 2) { database ->
@@ -231,6 +232,81 @@ abstract class AppDatabase : RoomDatabase() {
                     ELSE ''
                 END
                 WHERE weeklyHours = ''
+                """.trimIndent()
+            )
+        }
+
+        private val MIGRATION_7_8 = Migration(7, 8) { database ->
+            database.execSQL("ALTER TABLE StudySpot ADD COLUMN hasIndoorSeating INTEGER")
+            database.execSQL("ALTER TABLE StudySpot ADD COLUMN hasOutdoorSeating INTEGER")
+            database.execSQL("ALTER TABLE StudySpot ADD COLUMN isWheelchairAccessible INTEGER")
+            database.execSQL("ALTER TABLE StudySpot ADD COLUMN hasRestrooms INTEGER")
+            database.execSQL(
+                """
+                UPDATE StudySpot SET
+                    hasIndoorSeating = CASE name
+                        WHEN 'Pollak Library' THEN 1
+                        WHEN 'The Night Owl' THEN 1
+                        WHEN 'Play Coffee' THEN 1
+                        WHEN 'Titan Student Union' THEN 1
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 1
+                        WHEN 'Fullerton Arboretum' THEN 0
+                        WHEN 'Fullerton Public Library' THEN 1
+                        WHEN 'Hillcrest Park' THEN 0
+                        WHEN 'Downtown Fullerton Cafe' THEN 1
+                        WHEN 'Anaheim Central Library' THEN 1
+                        WHEN 'Brea Mall Food Court' THEN 1
+                        ELSE NULL
+                    END,
+                    hasOutdoorSeating = CASE name
+                        WHEN 'Pollak Library' THEN 0
+                        WHEN 'The Night Owl' THEN 0
+                        WHEN 'Play Coffee' THEN 0
+                        WHEN 'Titan Student Union' THEN 1
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 0
+                        WHEN 'Fullerton Arboretum' THEN 1
+                        WHEN 'Fullerton Public Library' THEN 0
+                        WHEN 'Hillcrest Park' THEN 1
+                        WHEN 'Downtown Fullerton Cafe' THEN 0
+                        WHEN 'Anaheim Central Library' THEN 0
+                        WHEN 'Brea Mall Food Court' THEN 0
+                        ELSE NULL
+                    END,
+                    isWheelchairAccessible = CASE name
+                        WHEN 'Pollak Library' THEN 1
+                        WHEN 'The Night Owl' THEN 1
+                        WHEN 'Play Coffee' THEN 1
+                        WHEN 'Titan Student Union' THEN 1
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 1
+                        WHEN 'Fullerton Arboretum' THEN 1
+                        WHEN 'Fullerton Public Library' THEN 1
+                        WHEN 'Hillcrest Park' THEN 1
+                        WHEN 'Downtown Fullerton Cafe' THEN 1
+                        WHEN 'Anaheim Central Library' THEN 1
+                        WHEN 'Brea Mall Food Court' THEN 1
+                        ELSE NULL
+                    END,
+                    hasRestrooms = CASE name
+                        WHEN 'Pollak Library' THEN 1
+                        WHEN 'The Night Owl' THEN 1
+                        WHEN 'Play Coffee' THEN 1
+                        WHEN 'Titan Student Union' THEN 1
+                        WHEN 'Mihaylo Hall Study Lounge' THEN 1
+                        WHEN 'Fullerton Arboretum' THEN 0
+                        WHEN 'Fullerton Public Library' THEN 1
+                        WHEN 'Hillcrest Park' THEN 1
+                        WHEN 'Downtown Fullerton Cafe' THEN 1
+                        WHEN 'Anaheim Central Library' THEN 1
+                        WHEN 'Brea Mall Food Court' THEN 1
+                        ELSE NULL
+                    END
+                WHERE name IN (
+                    'Pollak Library', 'The Night Owl', 'Play Coffee', 'Titan Student Union',
+                    'Mihaylo Hall Study Lounge', 'Fullerton Arboretum',
+                    'Fullerton Public Library', 'Hillcrest Park',
+                    'Downtown Fullerton Cafe', 'Anaheim Central Library',
+                    'Brea Mall Food Court'
+                )
                 """.trimIndent()
             )
         }

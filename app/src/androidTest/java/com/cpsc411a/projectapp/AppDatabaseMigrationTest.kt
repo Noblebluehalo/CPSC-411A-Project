@@ -46,6 +46,8 @@ class AppDatabaseMigrationTest {
                 listOf(OpeningInterval(420, 1380)),
                 sampleSpot.weeklyHours.days[java.time.DayOfWeek.MONDAY]
             )
+            assertEquals(true, sampleSpot.hasIndoorSeating)
+            assertEquals(true, sampleSpot.isWheelchairAccessible)
             assertEquals("existing@example.com", account?.email)
         } finally {
             database.close()

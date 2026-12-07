@@ -175,7 +175,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                             java.time.DayOfWeek.SATURDAY to listOf(OpeningInterval(600, 1080)),
                             java.time.DayOfWeek.SUNDAY to listOf(OpeningInterval(600, 1080))
                         )
-                    )
+                    ),
+                    hasIndoorSeating = true,
+                    hasOutdoorSeating = false,
+                    isWheelchairAccessible = true,
+                    hasRestrooms = true
                 )
             )
             insert(
@@ -192,7 +196,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                     openingHours = "Sample hours: Daily 7 AM-11 PM",
                     rating = 4.3,
                     reviewCount = 84,
-                    weeklyHours = OpeningSchedule.daily(420, 1380)
+                    weeklyHours = OpeningSchedule.daily(420, 1380),
+                    hasIndoorSeating = true,
+                    hasOutdoorSeating = false,
+                    isWheelchairAccessible = true,
+                    hasRestrooms = true
                 )
             )
             insert(
@@ -209,7 +217,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                     openingHours = "Sample hours: Daily 7 AM-7 PM",
                     rating = 4.5,
                     reviewCount = 57,
-                    weeklyHours = OpeningSchedule.daily(420, 1140)
+                    weeklyHours = OpeningSchedule.daily(420, 1140),
+                    hasIndoorSeating = true,
+                    hasOutdoorSeating = false,
+                    isWheelchairAccessible = true,
+                    hasRestrooms = true
                 )
             )
         }
@@ -233,7 +245,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                             }
                         )
                     }
-                )
+                ),
+                hasIndoorSeating = true,
+                hasOutdoorSeating = true,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             ),
             StudySpot(
                 name = "Mihaylo Hall Study Lounge", address = "800 N State College Blvd, Fullerton",
@@ -244,7 +260,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 openingHours = "Sample hours: Mon-Fri 8 AM-9 PM; weekends vary",
                 rating = 4.0,
                 reviewCount = 38,
-                weeklyHours = OpeningSchedule.weekdays(480, 1260)
+                weeklyHours = OpeningSchedule.weekdays(480, 1260),
+                hasIndoorSeating = true,
+                hasOutdoorSeating = false,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             ),
             StudySpot(
                 name = "Fullerton Arboretum", address = "1900 Associated Rd, Fullerton",
@@ -255,7 +275,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 openingHours = "Sample hours: Daily 8 AM-4 PM",
                 rating = 4.6,
                 reviewCount = 73,
-                weeklyHours = OpeningSchedule.daily(480, 960)
+                weeklyHours = OpeningSchedule.daily(480, 960),
+                hasIndoorSeating = false,
+                hasOutdoorSeating = true,
+                isWheelchairAccessible = true,
+                hasRestrooms = false
             ),
             StudySpot(
                 name = "Fullerton Public Library", address = "353 W Commonwealth Ave, Fullerton",
@@ -275,7 +299,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                         DayOfWeek.FRIDAY to listOf(OpeningInterval(600, 1020)),
                         DayOfWeek.SATURDAY to listOf(OpeningInterval(600, 1020))
                     )
-                )
+                ),
+                hasIndoorSeating = true,
+                hasOutdoorSeating = false,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             ),
             StudySpot(
                 name = "Hillcrest Park", address = "1155 N Harbor Blvd, Fullerton",
@@ -286,7 +314,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 openingHours = "Sample hours: Daily 6 AM-10 PM",
                 rating = 4.3,
                 reviewCount = 61,
-                weeklyHours = OpeningSchedule.daily(360, 1320)
+                weeklyHours = OpeningSchedule.daily(360, 1320),
+                hasIndoorSeating = false,
+                hasOutdoorSeating = true,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             ),
             StudySpot(
                 name = "Downtown Fullerton Cafe", address = "Downtown Fullerton",
@@ -297,7 +329,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 openingHours = "Sample hours: Daily 8 AM-8 PM",
                 rating = 3.9,
                 reviewCount = 24,
-                weeklyHours = OpeningSchedule.daily(480, 1200)
+                weeklyHours = OpeningSchedule.daily(480, 1200),
+                hasIndoorSeating = true,
+                hasOutdoorSeating = false,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             ),
             StudySpot(
                 name = "Anaheim Central Library", address = "500 W Broadway, Anaheim",
@@ -317,7 +353,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                         DayOfWeek.FRIDAY to listOf(OpeningInterval(600, 1020)),
                         DayOfWeek.SATURDAY to listOf(OpeningInterval(600, 1020))
                     )
-                )
+                ),
+                hasIndoorSeating = true,
+                hasOutdoorSeating = false,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             ),
             StudySpot(
                 name = "Brea Mall Food Court", address = "1065 Brea Mall, Brea",
@@ -328,7 +368,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
                 openingHours = "Sample hours: Daily 10 AM-9 PM",
                 rating = 3.8,
                 reviewCount = 47,
-                weeklyHours = OpeningSchedule.daily(600, 1260)
+                weeklyHours = OpeningSchedule.daily(600, 1260),
+                hasIndoorSeating = true,
+                hasOutdoorSeating = false,
+                isWheelchairAccessible = true,
+                hasRestrooms = true
             )
         )
         extraSpots.forEach { repository.insert(it) }

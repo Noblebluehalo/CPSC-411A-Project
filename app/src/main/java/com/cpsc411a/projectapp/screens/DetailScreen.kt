@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.cpsc411a.projectapp.StudySpotViewModel
+import com.cpsc411a.projectapp.venueAttributeLabels
 
 @Composable
 fun DetailScreen(
@@ -80,6 +81,16 @@ fun DetailScreen(
                 Text("Noise level: ${selectedSpot.noiseLevel}")
                 Text(if (selectedSpot.hasWifi) "Wi-Fi available" else "No Wi-Fi")
                 Text(if (selectedSpot.hasElectricity) "Outlets available" else "No outlets")
+                val extraAttributes = selectedSpot.venueAttributeLabels()
+                if (extraAttributes.isNotEmpty()) {
+                    Text(
+                        "Sample venue attributes",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    extraAttributes.forEach { attribute ->
+                        Text(attribute)
+                    }
+                }
             }
         }
 

@@ -44,6 +44,7 @@ import com.cpsc411a.projectapp.Routes
 import com.cpsc411a.projectapp.StudySpotFilter
 import com.cpsc411a.projectapp.StudySpotSort
 import com.cpsc411a.projectapp.filterStudySpots
+import com.cpsc411a.projectapp.venueAttributeLabels
 
 @Composable
 fun ListScreen(
@@ -353,6 +354,13 @@ private fun SpotCard(
                     if (spot.hasElectricity) "Outlets" else null
                 ).joinToString(" - ").ifEmpty { "No Wi-Fi or outlets" }
             )
+            val extraAttributes = spot.venueAttributeLabels()
+            if (extraAttributes.isNotEmpty()) {
+                Text(
+                    "Sample attributes: ${extraAttributes.joinToString(" · ")}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             item.distanceMiles?.let {
                 Text("%.1f mi away".format(it), style = MaterialTheme.typography.labelLarge)
             }
