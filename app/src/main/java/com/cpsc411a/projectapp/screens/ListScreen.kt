@@ -53,6 +53,7 @@ fun ListScreen(
     val spots by viewModel.spots.collectAsState()
     val locationStatus by viewModel.locationStatus.collectAsState()
     var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
     var wifiOnly by remember { mutableStateOf(false) }
     var outletsOnly by remember { mutableStateOf(false) }
     var quietOnly by remember { mutableStateOf(false) }
@@ -65,6 +66,7 @@ fun ListScreen(
         spots,
         StudySpotFilter(
             query = query,
+            category = selectedCategory,
             wifiOnly = wifiOnly,
             outletsOnly = outletsOnly,
             quietOnly = quietOnly,
@@ -125,6 +127,36 @@ fun ListScreen(
                 .fillMaxWidth()
                 .padding(top = 8.dp)
         )
+
+        val categories = spots.map { it.spot.category }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+        if (categories.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text("All types") }
+                )
+                categories.forEach { category ->
+                    FilterChip(
+                        selected = selectedCategory == category,
+                        onClick = {
+                            selectedCategory =
+                                if (selectedCategory == category) null else category
+                        },
+                        label = { Text(category) }
+                    )
+                }
+            }
+        }
 
         Row(
             modifier = Modifier
@@ -238,6 +270,7 @@ fun ListScreen(
                         Text("No matching study spots", style = MaterialTheme.typography.titleMedium)
                         OutlinedButton(onClick = {
                             query = ""
+                            selectedCategory = null
                             wifiOnly = false
                             outletsOnly = false
                             quietOnly = false

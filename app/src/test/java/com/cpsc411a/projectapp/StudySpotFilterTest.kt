@@ -111,6 +111,19 @@ class StudySpotFilterTest {
     }
 
     @Test
+    fun categoryFilterMatchesWithoutCaseSensitivity() {
+        val result = filterStudySpots(
+            listOf(
+                spot("Library", category = "Public library"),
+                spot("Cafe", category = "Cafe")
+            ),
+            StudySpotFilter(category = "PUBLIC LIBRARY")
+        )
+
+        assertEquals(listOf("Library"), result.map { it.spot.name })
+    }
+
+    @Test
     fun searchMatchesDescriptionWithoutCaseSensitivity() {
         val result = filterStudySpots(
             listOf(spot("Quiet Place", description = "Outdoor garden seating")),
