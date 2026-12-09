@@ -9,12 +9,18 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import androidx.core.content.edit
 
 data class SpotWithDistance(
     val spot: StudySpot,
@@ -29,28 +35,52 @@ enum class LocationStatus {
 }
 
 class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository = StudySpotRepository(AppDatabase.getInstance(app).studySpotDao())
+    private val db = AppDatabase.getInstance(app)
+    private val repository = StudySpotRepository(db.studySpotDao(), db.userFavoriteDao())
     private val fusedClient = LocationServices.getFusedLocationProviderClient(app)
     private val dataPreferences =
         app.getSharedPreferences("study_spot_data", Context.MODE_PRIVATE)
+    private val authPreferences =
+        app.getSharedPreferences("local_auth", Context.MODE_PRIVATE)
+
+    private val currentUserEmail = MutableStateFlow(authPreferences.getString("email", null))
     private val userLocation = MutableStateFlow<Location?>(null)
     private val _locationStatus = MutableStateFlow(LocationStatus.REQUESTING)
     val locationStatus: StateFlow<LocationStatus> = _locationStatus
     private val _managementMessage = MutableStateFlow<String?>(null)
     val managementMessage: StateFlow<String?> = _managementMessage
 
+    fun setCurrentEmail(email: String?) {
+        currentUserEmail.value = email
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val userFavoriteIds: Flow<Set<Int>> = currentUserEmail.flatMapLatest { email ->
+        if (email.isNullOrBlank()) flowOf(emptySet())
+        else repository.getFavoriteSpotIdsForUser(email).map { it.toSet() }
+    }
+
     val spots: StateFlow<List<SpotWithDistance>> =
-        combine(repository.getAll(), userLocation) { list, loc ->
+        combine(repository.getAll(), userLocation, userFavoriteIds) { list, loc, favIds ->
+            val listWithFavs = list.map { spot ->
+                spot.copy(isFavorite = spot.id != null && spot.id in favIds)
+            }
             if (loc == null) {
-                list.sortedBy { it.name }.map { SpotWithDistance(it, null) }
+                listWithFavs.sortedBy { it.name }.map { SpotWithDistance(it, null) }
             } else {
-                list.map { SpotWithDistance(it, milesBetween(loc, it)) }
+                listWithFavs.map { SpotWithDistance(it, milesBetween(loc, it)) }
                     .sortedBy { it.distanceMiles }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val favorites: StateFlow<List<StudySpot>> =
-        repository.getFavorites().stateIn(
+        currentUserEmail.flatMapLatest { email ->
+            if (email.isNullOrBlank()) flowOf(emptyList())
+            else repository.getFavoritesForUser(email).map { list ->
+                list.map { it.copy(isFavorite = true) }
+            }
+        }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
             emptyList()
@@ -60,7 +90,7 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (!dataPreferences.getBoolean(KEY_SAMPLE_DATA_SEEDED, false)) {
                 if (repository.count() == 0) seedSampleData()
-                dataPreferences.edit().putBoolean(KEY_SAMPLE_DATA_SEEDED, true).apply()
+                dataPreferences.edit { putBoolean(KEY_SAMPLE_DATA_SEEDED, true) }
             }
         }
     }
@@ -102,8 +132,9 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setFavorite(spot: StudySpot, isFavorite: Boolean) {
         val id = spot.id ?: return
+        val email = currentUserEmail.value ?: return
         viewModelScope.launch {
-            repository.setFavorite(id, isFavorite)
+            repository.setFavorite(email, id, isFavorite)
         }
     }
 
@@ -123,7 +154,11 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         _managementMessage.value = null
     }
 
-    fun getSpot(id: Int) = repository.getById(id)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getSpot(id: Int): Flow<StudySpot?> =
+        combine(repository.getById(id), userFavoriteIds) { spot, favIds ->
+            spot?.copy(isFavorite = spot.id != null && spot.id in favIds)
+        }
 
     private fun runSpotAction(
         successMessage: String,

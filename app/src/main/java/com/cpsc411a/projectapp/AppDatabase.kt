@@ -8,10 +8,15 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [StudySpot::class, LocalAccount::class], version = 6, exportSchema = false)
+@Database(
+    entities = [StudySpot::class, LocalAccount::class, UserFavorite::class],
+    version = 7,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
     abstract fun localAccountDao(): LocalAccountDao
+    abstract fun userFavoriteDao(): UserFavoriteDao
 
     companion object {
         @Volatile
@@ -28,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
                     .addMigrations(MIGRATION_3_4)
                     .addMigrations(MIGRATION_4_5)
                     .addMigrations(MIGRATION_5_6)
+                    .addMigrations(MIGRATION_6_7)
                     .build()
                     .also { instance = it }
             }
@@ -200,6 +206,23 @@ abstract class AppDatabase : RoomDatabase() {
                     END
                 WHERE category = 'Study spot'
                 """.trimIndent()
+            )
+        }
+
+        private val MIGRATION_6_7 = Migration(6, 7) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS user_favorites (
+                    userEmail TEXT NOT NULL,
+                    spotId INTEGER NOT NULL,
+                    PRIMARY KEY(userEmail, spotId),
+                    FOREIGN KEY(userEmail) REFERENCES local_accounts(email) ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id) ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_user_favorites_spotId ON user_favorites(spotId)"
             )
         }
 
