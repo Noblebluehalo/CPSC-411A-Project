@@ -9,18 +9,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
+import java.time.DayOfWeek
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import androidx.core.content.edit
 
 data class SpotWithDistance(
     val spot: StudySpot,
@@ -35,15 +30,10 @@ enum class LocationStatus {
 }
 
 class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
-    private val db = AppDatabase.getInstance(app)
-    private val repository = StudySpotRepository(db.studySpotDao(), db.userFavoriteDao())
+    private val repository = StudySpotRepository(AppDatabase.getInstance(app).studySpotDao())
     private val fusedClient = LocationServices.getFusedLocationProviderClient(app)
     private val dataPreferences =
         app.getSharedPreferences("study_spot_data", Context.MODE_PRIVATE)
-    private val authPreferences =
-        app.getSharedPreferences("local_auth", Context.MODE_PRIVATE)
-
-    private val currentUserEmail = MutableStateFlow(authPreferences.getString("email", null))
     private val userLocation = MutableStateFlow<Location?>(null)
     private val _locationStatus = MutableStateFlow(LocationStatus.REQUESTING)
     val locationStatus: StateFlow<LocationStatus> = _locationStatus
@@ -56,47 +46,21 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
     private val _recentViewMessage = MutableStateFlow<String?>(null)
     val recentViewMessage: StateFlow<String?> = _recentViewMessage
 
-    fun setCurrentEmail(email: String?) {
-        currentUserEmail.value = email
-    }
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val userFavoriteIds: Flow<Set<Int>> = currentUserEmail.flatMapLatest { email ->
-        if (email.isNullOrBlank()) flowOf(emptySet())
-        else repository.getFavoriteSpotIdsForUser(email).map { it.toSet() }
-    }
-
     val spots: StateFlow<List<SpotWithDistance>> =
-        combine(repository.getAll(), userLocation, userFavoriteIds) { list, loc, favIds ->
-            val listWithFavs = list.map { spot ->
-                spot.copy(isFavorite = spot.id != null && spot.id in favIds)
-            }
+        combine(repository.getAll(), userLocation) { list, loc ->
             if (loc == null) {
-                listWithFavs.sortedBy { it.name }.map { SpotWithDistance(it, null) }
+                list.sortedBy { it.name }.map { SpotWithDistance(it, null) }
             } else {
-                listWithFavs.map { SpotWithDistance(it, milesBetween(loc, it)) }
+                list.map { SpotWithDistance(it, milesBetween(loc, it)) }
                     .sortedBy { it.distanceMiles }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val favorites: StateFlow<List<StudySpot>> =
-        currentUserEmail.flatMapLatest { email ->
-            if (email.isNullOrBlank()) flowOf(emptyList())
-            else repository.getFavoritesForUser(email).map { list ->
-                list.map { it.copy(isFavorite = true) }
-            }
-        }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
 
     init {
         viewModelScope.launch {
             if (!dataPreferences.getBoolean(KEY_SAMPLE_DATA_SEEDED, false)) {
                 if (repository.count() == 0) seedSampleData()
-                dataPreferences.edit { putBoolean(KEY_SAMPLE_DATA_SEEDED, true) }
+                dataPreferences.edit().putBoolean(KEY_SAMPLE_DATA_SEEDED, true).apply()
             }
         }
     }
@@ -138,9 +102,72 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setFavorite(accountEmail: String, spot: StudySpot, isFavorite: Boolean) {
         val id = spot.id ?: return
-        val email = currentUserEmail.value ?: return
         viewModelScope.launch {
-            repository.setFavorite(email, id, isFavorite)
+            repository.setFavorite(accountEmail, id, isFavorite)
+        }
+    }
+
+    fun getFavorites(accountEmail: String) = repository.getFavorites(accountEmail)
+
+    fun getFavoriteIds(accountEmail: String) = repository.getFavoriteIds(accountEmail)
+
+    fun getPrivateNote(accountEmail: String, spotId: Int) =
+        repository.getPrivateNote(accountEmail, spotId)
+
+    fun savePrivateNote(accountEmail: String, spotId: Int, note: String) {
+        viewModelScope.launch {
+            _privateNoteMessage.value = null
+            try {
+                repository.savePrivateNote(accountEmail, spotId, note)
+                _privateNoteMessage.value = "Private note saved."
+            } catch (error: SQLiteException) {
+                _privateNoteMessage.value = "Couldn't save the private note."
+            }
+        }
+    }
+
+    fun clearPrivateNoteMessage() {
+        _privateNoteMessage.value = null
+    }
+
+    fun getPrivateRating(accountEmail: String, spotId: Int) =
+        repository.getPrivateRating(accountEmail, spotId)
+
+    fun getRecentSpots(accountEmail: String) = repository.getRecentSpots(accountEmail)
+
+    fun recordRecentSpot(accountEmail: String, spotId: Int) {
+        viewModelScope.launch {
+            try {
+                repository.recordRecentSpot(accountEmail, spotId, System.currentTimeMillis())
+                _recentViewMessage.value = null
+            } catch (error: SQLiteException) {
+                _recentViewMessage.value = "Couldn't update recently viewed study spots."
+            }
+        }
+    }
+
+    fun savePrivateRating(accountEmail: String, spotId: Int, rating: Int) {
+        updatePrivateRating(accountEmail, spotId) {
+            repository.savePrivateRating(accountEmail, spotId, rating)
+            _privateRatingMessage.value = "Private rating saved."
+        }
+    }
+
+    fun removePrivateRating(accountEmail: String, spotId: Int) {
+        updatePrivateRating(accountEmail, spotId) {
+            repository.removePrivateRating(accountEmail, spotId)
+            _privateRatingMessage.value = "Private rating removed."
+        }
+    }
+
+    private fun updatePrivateRating(accountEmail: String, spotId: Int, action: suspend () -> Unit) {
+        viewModelScope.launch {
+            _privateRatingMessage.value = null
+            try {
+                action()
+            } catch (error: SQLiteException) {
+                _privateRatingMessage.value = "Couldn't update the private rating."
+            }
         }
     }
 
@@ -160,11 +187,7 @@ class StudySpotViewModel(app: Application) : AndroidViewModel(app) {
         _managementMessage.value = null
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun getSpot(id: Int): Flow<StudySpot?> =
-        combine(repository.getById(id), userFavoriteIds) { spot, favIds ->
-            spot?.copy(isFavorite = spot.id != null && spot.id in favIds)
-        }
+    fun getSpot(id: Int) = repository.getById(id)
 
     private fun runSpotAction(
         successMessage: String,

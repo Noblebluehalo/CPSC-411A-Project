@@ -1,7 +1,6 @@
 package com.cpsc411a.projectapp
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,12 +25,6 @@ fun App(modifier: Modifier = Modifier) {
         AccountScreen(modifier = modifier, viewModel = accountViewModel)
     } else {
         val navController = rememberNavController()
-        val studySpotViewModel: StudySpotViewModel = viewModel()
-
-        LaunchedEffect(currentEmail) {
-            studySpotViewModel.setCurrentEmail(currentEmail)
-        }
-
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
@@ -49,13 +42,13 @@ fun App(modifier: Modifier = Modifier) {
                 )
             }
             composable(Routes.LIST) {
-                ListScreen(navController = navController, viewModel = studySpotViewModel)
+                ListScreen(navController, currentEmail.orEmpty())
             }
             composable(Routes.FAVORITE) {
-                FavoriteScreen(navController = navController, viewModel = studySpotViewModel)
+                FavoriteScreen(navController, currentEmail.orEmpty())
             }
             composable(Routes.MANAGE_SPOTS) {
-                ManageSpotsScreen(navController = navController, viewModel = studySpotViewModel)
+                ManageSpotsScreen(navController)
             }
             composable(Routes.PROFILE) {
                 ProfileScreen(
@@ -69,7 +62,7 @@ fun App(modifier: Modifier = Modifier) {
                 DetailScreen(
                     navController = navController,
                     spotId = spotId,
-                    viewModel = studySpotViewModel
+                    accountEmail = currentEmail.orEmpty()
                 )
             }
         }
