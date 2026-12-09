@@ -38,6 +38,84 @@ abstract class AppDatabase : RoomDatabase() {
                     .also { instance = it }
             }
 
+        fun migrations(): Array<Migration> =
+            arrayOf(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7,
+                MIGRATION_7_8,
+                MIGRATION_8_9,
+                MIGRATION_9_10,
+                MIGRATION_10_11,
+                MIGRATION_11_12
+            )
+
+        private val MIGRATION_11_12 = Migration(11, 12) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS account_recent_spots (
+                    accountEmail TEXT NOT NULL,
+                    spotId INTEGER NOT NULL,
+                    viewedAt INTEGER NOT NULL,
+                    PRIMARY KEY(accountEmail, spotId),
+                    FOREIGN KEY(accountEmail) REFERENCES local_accounts(email)
+                        ON UPDATE CASCADE ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id)
+                        ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_account_recent_spots_spotId " +
+                    "ON account_recent_spots (spotId)"
+            )
+        }
+
+        private val MIGRATION_10_11 = Migration(10, 11) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS account_spot_ratings (
+                    accountEmail TEXT NOT NULL,
+                    spotId INTEGER NOT NULL,
+                    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                    PRIMARY KEY(accountEmail, spotId),
+                    FOREIGN KEY(accountEmail) REFERENCES local_accounts(email)
+                        ON UPDATE CASCADE ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id)
+                        ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_account_spot_ratings_spotId " +
+                    "ON account_spot_ratings (spotId)"
+            )
+        }
+
+        private val MIGRATION_9_10 = Migration(9, 10) { database ->
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS account_spot_notes (
+                    accountEmail TEXT NOT NULL,
+                    spotId INTEGER NOT NULL,
+                    note TEXT NOT NULL,
+                    PRIMARY KEY(accountEmail, spotId),
+                    FOREIGN KEY(accountEmail) REFERENCES local_accounts(email)
+                        ON UPDATE CASCADE ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id)
+                        ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_account_spot_notes_spotId " +
+                    "ON account_spot_notes (spotId)"
+            )
+        }
+
         private val MIGRATION_1_2 = Migration(1, 2) { database ->
             database.execSQL(
                 "ALTER TABLE StudySpot ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0"

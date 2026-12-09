@@ -9,18 +9,24 @@ StudySpot is a native Android app for discovering places to study around Fullert
 - Filter results by Wi-Fi, outlets, quiet noise level, distance, and minimum rating
 - Sort results by distance, rating, or name
 - View venue categories, descriptions, hours, ratings, addresses, amenities, and noise levels
+- View optional indoor/outdoor seating, wheelchair-accessibility, and restroom attributes
 - Open a spot's address in an Android maps application
+- Share spot details with Android's native share sheet
 - Add, edit, and delete study spots stored on the device
 - Save and remove favorite spots
+- Save private, account-specific notes about study spots
+- Save personal spot ratings without publishing reviews
+- Reopen recently viewed study spots from the home screen
 - Use the app's local Room database without a backend or internet API
+- Use screen-reader headings and descriptive personal-rating controls, with scrollable layouts for larger text
 
 ## Screens
 
 - **Account** - register or sign in
-- **Home** - access discovery and favorites
+- **Home** - access discovery, favorites, and recently viewed spots
 - **Study Spots** - search, filter, sort, and select locations
 - **Manage Spots** - add, edit, and delete study spots
-- **Details** - view amenities and open directions
+- **Details** - view amenities, keep private notes and ratings, share a spot, and open directions
 - **Favorites** - view and remove saved locations
 
 ## Technology
@@ -81,16 +87,25 @@ The app stores accounts and study spots in the local Room database `studyspot.db
 
 - Passwords are stored as salted PBKDF2 hashes, not plaintext
 - Account data and favorites remain on the device
+- Favorites, notes, ratings, and recent history are private to each local account
+- Users can edit their local profile, change their password, and delete their account
+- Users can export and import local spot data and account-specific favorites, notes, ratings, and recent history
+- Backups never include account credentials or password hashes; importing merges data without deleting existing records
 - Local account and study-spot data are excluded from Android cloud backup and device transfer
 - Accounts do not sync across devices
 - There is no cloud authentication or account server
 - The database and sample study spots are created automatically on first launch
 - Sample venue hours, ratings, and review counts are illustrative and are not live or verified data
+- Sample venue attributes are illustrative and unverified; unknown values are left blank
 - Room migrations preserve compatible data across supported schema upgrades
+
+Use **Profile > Local data backup** to create or restore a JSON backup through Android's file picker. Keep exported files somewhere private if they contain personal notes.
 
 The local account implementation is intended for this application, demonstrations, and development. It should not be treated as a production authentication security boundary.
 
 ## Tests
+
+GitHub Actions runs the unit tests, compiles Android instrumentation tests, and builds the debug app on pushes and pull requests.
 
 Run all local unit tests:
 

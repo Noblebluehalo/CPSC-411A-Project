@@ -26,5 +26,11 @@ data class StudySpot(
     @ColumnInfo(defaultValue = "0.0")
     val rating: Double = 0.0,
     @ColumnInfo(defaultValue = "0")
-    val reviewCount: Int = 0
+    val reviewCount: Int = 0,
+    @ColumnInfo(defaultValue = "''")
+    val weeklyHours: OpeningSchedule = OpeningSchedule(),
+    val hasIndoorSeating: Boolean? = null,
+    val hasOutdoorSeating: Boolean? = null,
+    val isWheelchairAccessible: Boolean? = null,
+    val hasRestrooms: Boolean? = null
 )

@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,9 +26,12 @@ import com.cpsc411a.projectapp.StudySpotViewModel
 @Composable
 fun FavoriteScreen(
     navController: NavController,
+    accountEmail: String,
     viewModel: StudySpotViewModel = viewModel()
 ) {
-    val favorites by viewModel.favorites.collectAsState()
+    val favorites by remember(accountEmail) {
+        viewModel.getFavorites(accountEmail)
+    }.collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -63,7 +67,9 @@ fun FavoriteScreen(
                             Text(spot.address, style = MaterialTheme.typography.bodyMedium)
                             Text("Noise: ${spot.noiseLevel}")
                             OutlinedButton(
-                                onClick = { viewModel.setFavorite(spot, false) },
+                                onClick = {
+                                    viewModel.setFavorite(accountEmail, spot, false)
+                                },
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                             ) {
                                 Text("Remove from Favorites")

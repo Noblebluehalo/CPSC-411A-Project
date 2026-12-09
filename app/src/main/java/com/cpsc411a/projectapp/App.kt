@@ -15,6 +15,7 @@ import com.cpsc411a.projectapp.screens.HomeScreen
 import com.cpsc411a.projectapp.screens.ListScreen
 import com.cpsc411a.projectapp.screens.DetailScreen
 import com.cpsc411a.projectapp.screens.ManageSpotsScreen
+import com.cpsc411a.projectapp.screens.ProfileScreen
 
 @Composable
 fun App(modifier: Modifier = Modifier) {
@@ -40,7 +41,11 @@ fun App(modifier: Modifier = Modifier) {
                 HomeScreen(
                     navController = navController,
                     email = currentEmail.orEmpty(),
-                    onSignOut = accountViewModel::signOut
+                    onSignOut = accountViewModel::signOut,
+                    onProfileClick = { navController.navigate(Routes.PROFILE) },
+                    onRecentSpotClick = { id ->
+                        navController.navigate("${Routes.DETAIL}/$id")
+                    }
                 )
             }
             composable(Routes.LIST) {
@@ -51,6 +56,13 @@ fun App(modifier: Modifier = Modifier) {
             }
             composable(Routes.MANAGE_SPOTS) {
                 ManageSpotsScreen(navController = navController, viewModel = studySpotViewModel)
+            }
+            composable(Routes.PROFILE) {
+                ProfileScreen(
+                    accountEmail = currentEmail.orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    viewModel = accountViewModel
+                )
             }
             composable("${Routes.DETAIL}/{spotId}") { backStackEntry ->
                 val spotId = backStackEntry.arguments?.getString("spotId")?.toIntOrNull()

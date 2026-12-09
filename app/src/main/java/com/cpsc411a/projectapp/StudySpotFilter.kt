@@ -2,6 +2,7 @@ package com.cpsc411a.projectapp
 
 data class StudySpotFilter(
     val query: String = "",
+    val category: String? = null,
     val wifiOnly: Boolean = false,
     val outletsOnly: Boolean = false,
     val quietOnly: Boolean = false,
@@ -27,6 +28,10 @@ fun filterStudySpots(
                 it.spot.address.contains(filter.query, ignoreCase = true) ||
                 it.spot.category.contains(filter.query, ignoreCase = true) ||
                 it.spot.description.contains(filter.query, ignoreCase = true)
+        }
+        .filter {
+            filter.category == null ||
+                it.spot.category.equals(filter.category, ignoreCase = true)
         }
         .filter { !filter.wifiOnly || it.spot.hasWifi }
         .filter { !filter.outletsOnly || it.spot.hasElectricity }

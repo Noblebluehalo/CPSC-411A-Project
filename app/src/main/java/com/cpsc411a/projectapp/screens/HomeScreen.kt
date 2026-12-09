@@ -7,16 +7,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cpsc411a.projectapp.StudySpot
+import com.cpsc411a.projectapp.StudySpotViewModel
 import com.cpsc411a.projectapp.Routes
 import com.cpsc411a.projectapp.ui.theme.ProjectappTheme
 
@@ -24,14 +35,26 @@ import com.cpsc411a.projectapp.ui.theme.ProjectappTheme
 fun HomeScreen(
     navController: NavController,
     email: String,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onProfileClick: () -> Unit,
+    onRecentSpotClick: (Int) -> Unit,
+    viewModel: StudySpotViewModel = viewModel()
 ) {
+    val recentSpots by remember(email) {
+        viewModel.getRecentSpots(email)
+    }.collectAsState(initial = emptyList())
+    val recentViewMessage by viewModel.recentViewMessage.collectAsState()
+
     HomeScreenContent(
         onDiscoverClick = { navController.navigate(Routes.LIST) },
         onFavoritesClick = { navController.navigate(Routes.FAVORITE) },
         onManageSpotsClick = { navController.navigate(Routes.MANAGE_SPOTS) },
         email = email,
-        onSignOut = onSignOut
+        onSignOut = onSignOut,
+        onProfileClick = onProfileClick,
+        recentSpots = recentSpots,
+        onRecentSpotClick = onRecentSpotClick,
+        recentViewMessage = recentViewMessage
     )
 }
 
@@ -41,16 +64,25 @@ fun HomeScreenContent(
     onFavoritesClick: () -> Unit,
     email: String = "",
     onSignOut: () -> Unit = {},
-    onManageSpotsClick: () -> Unit = {}
+    onManageSpotsClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
+    recentSpots: List<StudySpot> = emptyList(),
+    onRecentSpotClick: (Int) -> Unit = {},
+    recentViewMessage: String? = null
 ) {
     Column(
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp)
+            .verticalScroll(rememberScrollState())
     ) {
-        Text("StudySpot", style = MaterialTheme.typography.headlineLarge)
+        Text(
+            "StudySpot",
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() }
+        )
         Text("Find a place to study", style = MaterialTheme.typography.bodyLarge)
         if (email.isNotEmpty()) {
             Text("Signed in as $email", style = MaterialTheme.typography.bodyMedium)
@@ -63,6 +95,32 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Discover Study Spots")
+        }
+
+        if (recentViewMessage != null) {
+            Text(recentViewMessage, style = MaterialTheme.typography.bodySmall)
+        }
+
+        if (recentSpots.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                "Recently viewed",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() }
+            )
+            recentSpots.forEach { spot ->
+                Card(
+                    onClick = {
+                        spot.id?.let(onRecentSpotClick)
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(spot.name, style = MaterialTheme.typography.titleMedium)
+                        Text(spot.address, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -81,6 +139,14 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Manage spots")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onProfileClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Profile")
         }
 
         Spacer(modifier = Modifier.height(20.dp))

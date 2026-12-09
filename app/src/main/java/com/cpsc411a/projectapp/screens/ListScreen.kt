@@ -1,9 +1,15 @@
 package com.cpsc411a.projectapp.screens
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,8 +37,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,15 +53,23 @@ import com.cpsc411a.projectapp.Routes
 import com.cpsc411a.projectapp.StudySpotFilter
 import com.cpsc411a.projectapp.StudySpotSort
 import com.cpsc411a.projectapp.filterStudySpots
+import com.cpsc411a.projectapp.venueAttributeLabels
 
 @Composable
 fun ListScreen(
-    navController: NavController, viewModel: StudySpotViewModel = viewModel()
+    navController: NavController,
+    accountEmail: String,
+    viewModel: StudySpotViewModel = viewModel()
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val spots by viewModel.spots.collectAsState()
     val locationStatus by viewModel.locationStatus.collectAsState()
+    val favoriteIds by remember(accountEmail) {
+        viewModel.getFavoriteIds(accountEmail)
+    }.collectAsState(initial = emptyList<Int>().toSet())
     var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
     var wifiOnly by remember { mutableStateOf(false) }
     var outletsOnly by remember { mutableStateOf(false) }
     var quietOnly by remember { mutableStateOf(false) }
@@ -65,6 +82,7 @@ fun ListScreen(
         spots,
         StudySpotFilter(
             query = query,
+            category = selectedCategory,
             wifiOnly = wifiOnly,
             outletsOnly = outletsOnly,
             quietOnly = quietOnly,
@@ -101,13 +119,32 @@ fun ListScreen(
         }
     }
 
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                viewModel.refreshLocation()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .padding(16.dp)
     ) {
-        Text("Study Spots Near You", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Study Spots Near You",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
 
         OutlinedTextField(
             value = query,
@@ -125,6 +162,36 @@ fun ListScreen(
                 .fillMaxWidth()
                 .padding(top = 8.dp)
         )
+
+        val categories = spots.map { it.spot.category }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+        if (categories.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text("All types") }
+                )
+                categories.forEach { category ->
+                    FilterChip(
+                        selected = selectedCategory == category,
+                        onClick = {
+                            selectedCategory =
+                                if (selectedCategory == category) null else category
+                        },
+                        label = { Text(category) }
+                    )
+                }
+            }
+        }
 
         Row(
             modifier = Modifier
@@ -207,18 +274,54 @@ fun ListScreen(
 
         when (locationStatus) {
             LocationStatus.DENIED -> {
-                Text(
-                    "Location permission denied. Enable it in Android settings for distance sorting.",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+                Column(modifier = Modifier.padding(top = 4.dp)) {
+                    Text(
+                        "Location permission denied. Enable it for distance sorting.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                permissions.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                        ) {
+                            Text("Retry permission")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                )
+                            }
+                        ) {
+                            Text("Open settings")
+                        }
+                    }
+                }
             }
             LocationStatus.UNAVAILABLE -> {
-                Text(
-                    "Location unavailable. Results are sorted alphabetically.",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Location unavailable. Results are sorted alphabetically.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedButton(onClick = viewModel::refreshLocation) {
+                        Text("Retry")
+                    }
+                }
             }
             LocationStatus.REQUESTING -> {}
             LocationStatus.AVAILABLE -> {}
@@ -238,6 +341,7 @@ fun ListScreen(
                         Text("No matching study spots", style = MaterialTheme.typography.titleMedium)
                         OutlinedButton(onClick = {
                             query = ""
+                            selectedCategory = null
                             wifiOnly = false
                             outletsOnly = false
                             quietOnly = false
@@ -253,8 +357,9 @@ fun ListScreen(
                 items(filterSpots, key = { it.spot.id ?: it.spot.name }) { item ->
                     SpotCard(
                         item = item,
+                    isFavorite = item.spot.id in favoriteIds,
                         onFavoriteClick = { isFavorite ->
-                            viewModel.setFavorite(item.spot, isFavorite)
+                        viewModel.setFavorite(accountEmail, item.spot, isFavorite)
                         },
                         onClick = {
                             item.spot.id?.let { id ->
@@ -286,6 +391,7 @@ fun ListScreen(
 @Composable
 private fun SpotCard(
     item: SpotWithDistance,
+    isFavorite: Boolean,
     onFavoriteClick: (Boolean) -> Unit,
     onClick: () -> Unit
 ) {
@@ -308,6 +414,9 @@ private fun SpotCard(
                 },
                 style = MaterialTheme.typography.labelLarge
             )
+            if (spot.weeklyHours.days.isNotEmpty()) {
+                OpeningStatus(spot.weeklyHours)
+            }
             Text(spot.openingHours, style = MaterialTheme.typography.bodySmall)
             Text(spot.description, style = MaterialTheme.typography.bodyMedium)
             Text("Noise: ${spot.noiseLevel}")
@@ -317,16 +426,23 @@ private fun SpotCard(
                     if (spot.hasElectricity) "Outlets" else null
                 ).joinToString(" - ").ifEmpty { "No Wi-Fi or outlets" }
             )
+            val extraAttributes = spot.venueAttributeLabels()
+            if (extraAttributes.isNotEmpty()) {
+                Text(
+                    "Sample attributes: ${extraAttributes.joinToString(" · ")}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             item.distanceMiles?.let {
                 Text("%.1f mi away".format(it), style = MaterialTheme.typography.labelLarge)
             }
             OutlinedButton(
-                onClick = { onFavoriteClick(!spot.isFavorite) },
+                onClick = { onFavoriteClick(!isFavorite) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             ) {
-                Text(if (spot.isFavorite) "Remove from Favorites" else "Add to Favorites")
+                Text(if (isFavorite) "Remove from Favorites" else "Add to Favorites")
             }
         }
     }
