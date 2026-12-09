@@ -9,21 +9,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [
-        StudySpot::class,
-        LocalAccount::class,
-        AccountFavorite::class,
-        AccountSpotNote::class,
-        AccountSpotRating::class,
-        AccountRecentSpot::class
-    ],
-    version = 12,
+    entities = [StudySpot::class, LocalAccount::class, UserFavorite::class],
+    version = 7,
     exportSchema = false
 )
-@androidx.room.TypeConverters(OpeningScheduleConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studySpotDao(): StudySpotDao
     abstract fun localAccountDao(): LocalAccountDao
+    abstract fun userFavoriteDao(): UserFavoriteDao
 
     companion object {
         @Volatile
@@ -35,7 +28,12 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "studyspot.db"
-                ).addMigrations(*migrations())
+                ).addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_2_3)
+                    .addMigrations(MIGRATION_3_4)
+                    .addMigrations(MIGRATION_4_5)
+                    .addMigrations(MIGRATION_5_6)
+                    .addMigrations(MIGRATION_6_7)
                     .build()
                     .also { instance = it }
             }
@@ -291,132 +289,18 @@ abstract class AppDatabase : RoomDatabase() {
 
         private val MIGRATION_6_7 = Migration(6, 7) { database ->
             database.execSQL(
-                "ALTER TABLE StudySpot ADD COLUMN weeklyHours TEXT NOT NULL DEFAULT ''"
-            )
-            database.execSQL(
                 """
-                UPDATE StudySpot SET weeklyHours = CASE name
-                    WHEN 'Pollak Library' THEN '1:420-1380;2:420-1380;3:420-1380;4:420-1380;5:420-1020;6:600-1080;7:600-1080'
-                    WHEN 'The Night Owl' THEN '1:420-1380;2:420-1380;3:420-1380;4:420-1380;5:420-1380;6:420-1380;7:420-1380'
-                    WHEN 'Play Coffee' THEN '1:420-1140;2:420-1140;3:420-1140;4:420-1140;5:420-1140;6:420-1140;7:420-1140'
-                    WHEN 'Titan Student Union' THEN '1:420-1320;2:420-1320;3:420-1320;4:420-1320;5:420-1320;6:540-1200;7:540-1200'
-                    WHEN 'Mihaylo Hall Study Lounge' THEN '1:480-1260;2:480-1260;3:480-1260;4:480-1260;5:480-1260'
-                    WHEN 'Fullerton Arboretum' THEN '1:480-960;2:480-960;3:480-960;4:480-960;5:480-960;6:480-960;7:480-960'
-                    WHEN 'Fullerton Public Library' THEN '1:600-1200;2:600-1200;3:600-1200;4:600-1200;5:600-1020;6:600-1020'
-                    WHEN 'Hillcrest Park' THEN '1:360-1320;2:360-1320;3:360-1320;4:360-1320;5:360-1320;6:360-1320;7:360-1320'
-                    WHEN 'Downtown Fullerton Cafe' THEN '1:480-1200;2:480-1200;3:480-1200;4:480-1200;5:480-1200;6:480-1200;7:480-1200'
-                    WHEN 'Anaheim Central Library' THEN '1:600-1200;2:600-1200;3:600-1200;4:600-1200;5:600-1020;6:600-1020'
-                    WHEN 'Brea Mall Food Court' THEN '1:600-1260;2:600-1260;3:600-1260;4:600-1260;5:600-1260;6:600-1260;7:600-1260'
-                    ELSE ''
-                END
-                WHERE weeklyHours = ''
-                """.trimIndent()
-            )
-        }
-
-        private val MIGRATION_7_8 = Migration(7, 8) { database ->
-            database.execSQL("ALTER TABLE StudySpot ADD COLUMN hasIndoorSeating INTEGER")
-            database.execSQL("ALTER TABLE StudySpot ADD COLUMN hasOutdoorSeating INTEGER")
-            database.execSQL("ALTER TABLE StudySpot ADD COLUMN isWheelchairAccessible INTEGER")
-            database.execSQL("ALTER TABLE StudySpot ADD COLUMN hasRestrooms INTEGER")
-            database.execSQL(
-                """
-                UPDATE StudySpot SET
-                    hasIndoorSeating = CASE name
-                        WHEN 'Pollak Library' THEN 1
-                        WHEN 'The Night Owl' THEN 1
-                        WHEN 'Play Coffee' THEN 1
-                        WHEN 'Titan Student Union' THEN 1
-                        WHEN 'Mihaylo Hall Study Lounge' THEN 1
-                        WHEN 'Fullerton Arboretum' THEN 0
-                        WHEN 'Fullerton Public Library' THEN 1
-                        WHEN 'Hillcrest Park' THEN 0
-                        WHEN 'Downtown Fullerton Cafe' THEN 1
-                        WHEN 'Anaheim Central Library' THEN 1
-                        WHEN 'Brea Mall Food Court' THEN 1
-                        ELSE NULL
-                    END,
-                    hasOutdoorSeating = CASE name
-                        WHEN 'Pollak Library' THEN 0
-                        WHEN 'The Night Owl' THEN 0
-                        WHEN 'Play Coffee' THEN 0
-                        WHEN 'Titan Student Union' THEN 1
-                        WHEN 'Mihaylo Hall Study Lounge' THEN 0
-                        WHEN 'Fullerton Arboretum' THEN 1
-                        WHEN 'Fullerton Public Library' THEN 0
-                        WHEN 'Hillcrest Park' THEN 1
-                        WHEN 'Downtown Fullerton Cafe' THEN 0
-                        WHEN 'Anaheim Central Library' THEN 0
-                        WHEN 'Brea Mall Food Court' THEN 0
-                        ELSE NULL
-                    END,
-                    isWheelchairAccessible = CASE name
-                        WHEN 'Pollak Library' THEN 1
-                        WHEN 'The Night Owl' THEN 1
-                        WHEN 'Play Coffee' THEN 1
-                        WHEN 'Titan Student Union' THEN 1
-                        WHEN 'Mihaylo Hall Study Lounge' THEN 1
-                        WHEN 'Fullerton Arboretum' THEN 1
-                        WHEN 'Fullerton Public Library' THEN 1
-                        WHEN 'Hillcrest Park' THEN 1
-                        WHEN 'Downtown Fullerton Cafe' THEN 1
-                        WHEN 'Anaheim Central Library' THEN 1
-                        WHEN 'Brea Mall Food Court' THEN 1
-                        ELSE NULL
-                    END,
-                    hasRestrooms = CASE name
-                        WHEN 'Pollak Library' THEN 1
-                        WHEN 'The Night Owl' THEN 1
-                        WHEN 'Play Coffee' THEN 1
-                        WHEN 'Titan Student Union' THEN 1
-                        WHEN 'Mihaylo Hall Study Lounge' THEN 1
-                        WHEN 'Fullerton Arboretum' THEN 0
-                        WHEN 'Fullerton Public Library' THEN 1
-                        WHEN 'Hillcrest Park' THEN 1
-                        WHEN 'Downtown Fullerton Cafe' THEN 1
-                        WHEN 'Anaheim Central Library' THEN 1
-                        WHEN 'Brea Mall Food Court' THEN 1
-                        ELSE NULL
-                    END
-                WHERE name IN (
-                    'Pollak Library', 'The Night Owl', 'Play Coffee', 'Titan Student Union',
-                    'Mihaylo Hall Study Lounge', 'Fullerton Arboretum',
-                    'Fullerton Public Library', 'Hillcrest Park',
-                    'Downtown Fullerton Cafe', 'Anaheim Central Library',
-                    'Brea Mall Food Court'
-                )
-                """.trimIndent()
-            )
-        }
-
-        private val MIGRATION_8_9 = Migration(8, 9) { database ->
-            database.execSQL(
-                """
-                CREATE TABLE IF NOT EXISTS account_favorites (
-                    accountEmail TEXT NOT NULL,
+                CREATE TABLE IF NOT EXISTS user_favorites (
+                    userEmail TEXT NOT NULL,
                     spotId INTEGER NOT NULL,
-                    PRIMARY KEY(accountEmail, spotId),
-                    FOREIGN KEY(accountEmail) REFERENCES local_accounts(email)
-                        ON UPDATE CASCADE ON DELETE CASCADE,
-                    FOREIGN KEY(spotId) REFERENCES StudySpot(id)
-                        ON DELETE CASCADE
+                    PRIMARY KEY(userEmail, spotId),
+                    FOREIGN KEY(userEmail) REFERENCES local_accounts(email) ON DELETE CASCADE,
+                    FOREIGN KEY(spotId) REFERENCES StudySpot(id) ON DELETE CASCADE
                 )
                 """.trimIndent()
             )
             database.execSQL(
-                "CREATE INDEX IF NOT EXISTS index_account_favorites_spotId " +
-                    "ON account_favorites (spotId)"
-            )
-            database.execSQL(
-                """
-                INSERT OR IGNORE INTO account_favorites (accountEmail, spotId)
-                SELECT (
-                    SELECT email FROM local_accounts ORDER BY email LIMIT 1
-                ), id
-                FROM StudySpot
-                WHERE isFavorite = 1
-                    AND EXISTS (SELECT 1 FROM local_accounts)
-                """.trimIndent()
+                "CREATE INDEX IF NOT EXISTS index_user_favorites_spotId ON user_favorites(spotId)"
             )
         }
 
