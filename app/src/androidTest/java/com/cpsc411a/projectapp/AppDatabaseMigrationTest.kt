@@ -68,7 +68,7 @@ class AppDatabaseMigrationTest {
             database.execSQL(
                 """
                 CREATE TABLE StudySpot (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
                     address TEXT NOT NULL,
                     noiseLevel TEXT NOT NULL,

@@ -36,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "studyspot.db"
                 ).addMigrations(*migrations())
+                    .fallbackToDestructiveMigration(true)
                     .build()
                     .also { instance = it }
             }

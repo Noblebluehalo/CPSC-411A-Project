@@ -1,13 +1,13 @@
 package com.cpsc411a.projectapp
 
 import android.content.Context
-import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -63,57 +63,59 @@ class AppFlowSmokeTest {
     }
 
     @Test
-    fun registeredUserCanNavigateFromHomeToFavorites() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val preferences = context.getSharedPreferences("local_auth", Context.MODE_PRIVATE)
-        val previousEmail = preferences.getString("email", null)
-        val username = "nav${UUID.randomUUID().toString().replace("-", "").take(10)}"
-        val email = "$username@example.com"
-        assertTrue(
-            LocalAccountRepository(AppDatabase.getInstance(context).localAccountDao())
-                .createAccount(
-                    "Navigation Tester",
-                    email,
-                    username,
-                    "test-password-2026".toCharArray()
-                )
-        )
-        preferences.edit().putString("email", email).commit()
+    fun registeredUserCanNavigateFromHomeToFavorites() {
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val preferences = context.getSharedPreferences("local_auth", Context.MODE_PRIVATE)
+            val previousEmail = preferences.getString("email", null)
+            val username = "nav${UUID.randomUUID().toString().replace("-", "").take(10)}"
+            val email = "$username@example.com"
+            assertTrue(
+                LocalAccountRepository(AppDatabase.getInstance(context).localAccountDao())
+                    .createAccount(
+                        "Navigation Tester",
+                        email,
+                        username,
+                        "test-password-2026".toCharArray()
+                    )
+            )
+            preferences.edit().putString("email", email).commit()
 
-        try {
-            composeRule.setContent {
-                ProjectappTheme {
-                    App()
-                }
-            }
-
-            @Test
-            fun homeControlsRemainReachableAtLargeFontScale() {
+            try {
                 composeRule.setContent {
-                    val density = LocalDensity.current
-                    CompositionLocalProvider(
-                        LocalDensity provides Density(density.density, fontScale = 1.8f)
-                    ) {
-                        ProjectappTheme {
-                            com.cpsc411a.projectapp.screens.HomeScreenContent(
-                                onDiscoverClick = {},
-                                onFavoritesClick = {}
-                            )
-                        }
+                    ProjectappTheme {
+                        App()
                     }
                 }
 
-                composeRule.onNodeWithText("StudySpot").assertIsDisplayed()
-                composeRule.onNodeWithText("Sign out").performScrollTo().assertIsDisplayed()
+                composeRule.onNodeWithText("Favorites").performClick()
+                composeRule.onNodeWithText("Favorite Study Spots").assertIsDisplayed()
+                composeRule.onNodeWithText("Go back").performClick()
+                composeRule.onNodeWithText("Discover Study Spots").assertIsDisplayed()
+            } finally {
+                restoreEmail(preferences, previousEmail)
             }
-
-            composeRule.onNodeWithText("Favorites").performClick()
-            composeRule.onNodeWithText("Favorite Study Spots").assertIsDisplayed()
-            composeRule.onNodeWithText("Go back").performClick()
-            composeRule.onNodeWithText("Discover Study Spots").assertIsDisplayed()
-        } finally {
-            restoreEmail(preferences, previousEmail)
         }
+    }
+
+    @Test
+    fun homeControlsRemainReachableAtLargeFontScale() {
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, fontScale = 1.8f)
+            ) {
+                ProjectappTheme {
+                    com.cpsc411a.projectapp.screens.HomeScreenContent(
+                        onDiscoverClick = {},
+                        onFavoritesClick = {}
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("StudySpot").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign out").performScrollTo().assertIsDisplayed()
     }
 
     private fun restoreEmail(
