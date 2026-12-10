@@ -22,18 +22,44 @@ StudySpot is a native Android app for discovering places to study around Fullert
 
 ## Screens
 
-- **Account** - register or sign in
-<img width="393" height="879" alt="image" src="https://github.com/user-attachments/assets/4e2ace9e-b3c7-4bad-a453-7f1c4f760a3b" /> <img width="394" height="878" alt="image" src="https://github.com/user-attachments/assets/285f8331-97e4-42e6-a616-d84f2716e438" />
-- **Home** - access discovery, favorites, and recently viewed spots
-<img width="394" height="879" alt="image" src="https://github.com/user-attachments/assets/28752978-fa90-4815-96ee-54ab2299c859" />
-- **Study Spots** - search, filter, sort, and select locations
-<img width="394" height="880" alt="image" src="https://github.com/user-attachments/assets/518c1659-dfa1-4877-9859-d814d3c89d28" />
-- **Manage Spots** - add, edit, and delete study spots
-<img width="395" height="881" alt="image" src="https://github.com/user-attachments/assets/f121bd05-bb30-4990-aab2-2be216a6eb9a" />
-- **Details** - view amenities, keep private notes and ratings, share a spot, and open directions
-<img width="395" height="879" alt="image" src="https://github.com/user-attachments/assets/c48de85e-9298-4555-8bde-a30b3ff05fc1" />
-- **Favorites** - view and remove saved locations
-<img width="393" height="880" alt="image" src="https://github.com/user-attachments/assets/0b6487be-39ce-488c-af4f-5c7cd709336e" />
+<table>
+  <tr>
+    <th>Sign In</th>
+    <th>Register</th>
+    <th>Home</th>
+    <th>Study Spots</th>
+  </tr>
+  <tr>
+    <td><img width="200" alt="Sign in screen" src="https://github.com/user-attachments/assets/4e2ace9e-b3c7-4bad-a453-7f1c4f760a3b" /></td>
+    <td><img width="200" alt="Register screen" src="https://github.com/user-attachments/assets/285f8331-97e4-42e6-a616-d84f2716e438" /></td>
+    <td><img width="200" alt="Home screen" src="https://github.com/user-attachments/assets/28752978-fa90-4815-96ee-54ab2299c859" /></td>
+    <td><img width="200" alt="Study spots screen" src="https://github.com/user-attachments/assets/518c1659-dfa1-4877-9859-d814d3c89d28" /></td>
+  </tr>
+  <tr>
+    <td>Sign in to an existing account</td>
+    <td>Create a new account</td>
+    <td>Access discovery, favorites, and recently viewed spots</td>
+    <td>Search, filter, sort, and select locations</td>
+  </tr>
+  <tr>
+    <th>Manage Spots</th>
+    <th>Details</th>
+    <th>Favorites</th>
+    <th></th>
+  </tr>
+  <tr>
+    <td><img width="200" alt="Manage spots screen" src="https://github.com/user-attachments/assets/f121bd05-bb30-4990-aab2-2be216a6eb9a" /></td>
+    <td><img width="200" alt="Details screen" src="https://github.com/user-attachments/assets/c48de85e-9298-4555-8bde-a30b3ff05fc1" /></td>
+    <td><img width="200" alt="Favorites screen" src="https://github.com/user-attachments/assets/0b6487be-39ce-488c-af4f-5c7cd709336e" /></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Add, edit, and delete study spots</td>
+    <td>View amenities, keep private notes and ratings, share a spot, and open directions</td>
+    <td>View and remove saved locations</td>
+    <td></td>
+  </tr>
+</table>
 
 ## Technology
 
