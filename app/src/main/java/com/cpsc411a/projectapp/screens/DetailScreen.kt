@@ -1,7 +1,11 @@
 package com.cpsc411a.projectapp.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -98,6 +102,18 @@ fun DetailScreen(
         )
         Text(selectedSpot.category, style = MaterialTheme.typography.titleMedium)
         Text(selectedSpot.address, style = MaterialTheme.typography.bodyLarge)
+        OutlinedButton(
+            enabled = selectedSpot.address.isNotBlank(),
+            onClick = {
+                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Address", selectedSpot.address))
+                if (clipboard != null && Build.VERSION.SDK_INT < 33) {
+                    Toast.makeText(context, "Address copied", Toast.LENGTH_SHORT).show()
+                }
+            }
+        ) {
+            Text("Copy address")
+        }
 
         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

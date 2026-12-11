@@ -332,6 +332,17 @@ fun ListScreen(
                 .weight(1f)
                 .padding(vertical = 12.dp)
         ) {
+            item {
+                OutlinedButton(
+                    enabled = filterSpots.any { it.spot.id != null },
+                    onClick = {
+                        val spotId = filterSpots.mapNotNull { it.spot.id }.randomOrNull()
+                        if (spotId != null) navController.navigate("${Routes.DETAIL}/$spotId")
+                    }
+                ) {
+                    Text("Surprise me")
+                }
+            }
             if (filterSpots.isEmpty()) {
                 item {
                     Column(
