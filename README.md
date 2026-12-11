@@ -3,11 +3,12 @@
 StudySpot is a native Android app for discovering places to study around Fullerton and nearby areas. It is built with Kotlin, Jetpack Compose, Room, and Google Play Services Location.
 
 
-#Group Members
-
+# Group Members
 
 -Joshua Zamora
+
 -Eliot Park
+
 -
 
 ## Problem the application solves
