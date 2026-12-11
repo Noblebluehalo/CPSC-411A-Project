@@ -1,6 +1,9 @@
 package com.cpsc411a.projectapp.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,16 +13,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cpsc411a.projectapp.StudySpot
 import com.cpsc411a.projectapp.StudySpotViewModel
 import com.cpsc411a.projectapp.Routes
+import com.cpsc411a.projectapp.R
 import com.cpsc411a.projectapp.ui.theme.ProjectappTheme
 
 @Composable
@@ -70,6 +81,10 @@ fun HomeScreenContent(
     onRecentSpotClick: (Int) -> Unit = {},
     recentViewMessage: String? = null
 ) {
+    val darkTheme = isSystemInDarkTheme()
+    val recentCardColor = if (darkTheme) Color(0xFF203A37) else Color(0xFFE2F1ED)
+    val recentTextColor = if (darkTheme) Color(0xFFE2F1ED) else Color(0xFF173B35)
+
     Column(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -88,32 +103,62 @@ fun HomeScreenContent(
             Text("Signed in as $email", style = MaterialTheme.typography.bodyMedium)
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+        Image(
+            painter = painterResource(R.drawable.study_desk_banner),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(3f)
+                .clip(MaterialTheme.shapes.medium)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = onDiscoverClick,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF17645B),
+                contentColor = Color.White
+            )
         ) {
             Text("Discover Study Spots")
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(onClick = onFavoritesClick) {
+            Text("Favorites")
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            "Recently Viewed",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.fillMaxWidth().semantics { heading() }
+        )
 
         if (recentViewMessage != null) {
             Text(recentViewMessage, style = MaterialTheme.typography.bodySmall)
         }
 
-        if (recentSpots.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(20.dp))
+        if (recentSpots.isEmpty()) {
             Text(
-                "Recently viewed",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() }
+                "Open a study spot and it’ll appear here.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             )
+        } else {
             recentSpots.forEach { spot ->
                 Card(
                     onClick = {
                         spot.id?.let(onRecentSpotClick)
                     },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = recentCardColor,
+                        contentColor = recentTextColor
+                    )
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(spot.name, style = MaterialTheme.typography.titleMedium)
@@ -123,16 +168,7 @@ fun HomeScreenContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedButton(
-            onClick = onFavoritesClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Favorites")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         OutlinedButton(
             onClick = onManageSpotsClick,
@@ -149,11 +185,8 @@ fun HomeScreenContent(
             Text("Profile")
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
-        OutlinedButton(
-            onClick = onSignOut,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Spacer(modifier = Modifier.height(8.dp))
+        TextButton(onClick = onSignOut) {
             Text("Sign out")
         }
     }
