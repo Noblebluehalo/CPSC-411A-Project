@@ -9,7 +9,7 @@ StudySpot is a native Android app for discovering places to study around Fullert
 
 -Eliot Park
 
--
+-Paul Whitby
 
 ## Problem the application solves
 
